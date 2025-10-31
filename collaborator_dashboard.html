@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons -->
+    <script src="https://unpkg.com/lucide-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Color de fondo principal de la app B2C */
+        .bg-brand-primary {
+            background-color: #FEF1F7; /* --violetta-primary-50 */
+        }
+        /* Color de botón principal B2C */
+        .bg-brand-accent {
+            background-color: #F83B82; /* --violetta-primary-500 */
+        }
+        .text-brand-accent {
+            color: #F83B82;
+        }
+        .hover\:bg-brand-accent-dark:hover {
+            background-color: #E71864; /* --violetta-primary-600 */
+        }
+        .border-brand-accent {
+            border-color: #F83B82;
+        }
+    </style>
+</head>
+<body class="bg-brand-primary min-h-screen">
+
+    <div class="max-w-2xl mx-auto p-6 lg:p-8">
+        
+        <!-- Encabezado con Saludo -->
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Hola, ¡qué gusto verte!</h1>
+            <p class="text-gray-600 text-lg">Estamos aquí para ayudarte a crecer.</p>
+        </header>
+
+        <!-- Contenedor Principal de Acciones -->
+        <div class="space-y-6">
+
+            <!-- Card 1: Quiz Diagnóstico (Dinámica) -->
+            <div id="quiz-card" class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 hidden">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="clipboard-list" class="w-6 h-6 text-brand-accent"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-1">Completa tu diagnóstico inicial</h2>
+                        <p class="text-gray-600 mb-4">Es anónimo y nos permite crear mejores herramientas para ti. Te tomará menos de 5 minutos.</p>
+                        <a href="./quiz_player.html" class="inline-block bg-brand-accent text-white font-bold py-2 px-5 rounded-lg hover:bg-brand-accent-dark transition-colors">
+                            Comenzar Quiz
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Caminos Conversacionales (Acción Principal) -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="message-circle" class="w-6 h-6 text-brand-accent"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-1">Explora tus Caminos Conversacionales</h2>
+                        <p class="text-gray-600 mb-4">Descubre herramientas y reflexiones sobre amor propio, relaciones y bienestar emocional.</p>
+                        <!-- CORRECCIÓN NOTA 3: Enlace (href) añadido -->
+                        <a href="./paths_player.html" class="inline-block bg-brand-accent text-white font-bold py-2 px-5 rounded-lg hover:bg-brand-accent-dark transition-colors">
+                            Comenzar a Explorar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Diario (Placeholder) -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 opacity-70">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-6 h-6 text-gray-500"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-1">Mi Diario</h2>
+                        <p class="text-gray-600 mb-4">Un espacio privado para tus pensamientos y reflexiones. (Próximamente)</p>
+                        <button class="inline-block bg-gray-200 text-gray-500 font-bold py-2 px-5 rounded-lg cursor-not-allowed">
+                            Abrir Diario
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Plan de Emergencia (Placeholder) -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 opacity-70">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="shield" class="w-6 h-6 text-gray-500"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-1">Plan de Emergencia</h2>
+                        <p class="text-gray-600 mb-4">Accede a recursos de apoyo inmediato. (Próximamente)</p>
+                        <button class="inline-block bg-gray-200 text-gray-500 font-bold py-2 px-5 rounded-lg cursor-not-allowed">
+                            Ver Recursos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar iconos
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            // Lógica para mostrar/ocultar la tarjeta del quiz
+            const quizCard = document.getElementById('quiz-card');
+            const quizCompletedKey = 'violettaQuizCompleted';
+            const quizCompleted = localStorage.getItem(quizCompletedKey);
+
+            if (quizCompleted === 'true') {
+                quizCard.classList.add('hidden');
+            } else {
+                quizCard.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+

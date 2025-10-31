@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violetta - Caminos Conversacionales</title>
+    <!-- Cargando Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargando Lucide Icons desde CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Cargando el tipo de letra "Inter" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos de burbujas y botones (sin cambios) */
+        .message-bubble-violetta {
+            background-color: #F3E8FF;
+            color: #3730A3;
+            border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+            min-height: 1.5rem;
+        }
+        .message-bubble-user {
+            background-color: #FFFFFF;
+            color: #1E293B;
+            border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .option-button {
+            background-color: #FFFFFF;
+            color: #4C1D95;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+        .option-button:hover {
+            background-color: #F8FAFC;
+        }
+        /* Animación (sin cambios) */
+        .fadeInUp {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<!-- El body ahora es el fondo gris que centra la ventana -->
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- NUEVO CONTENEDOR DE "VENTANA" -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden h-[90vh]">
+
+        <!-- Encabezado (ahora dentro de la ventana) -->
+        <header class="bg-violet-600 text-white shadow-md p-4 flex items-center justify-between z-10">
+            <div class="flex items-center gap-3">
+                <img src="https://placehold.co/40x40/FFFFFF/9333EA?text=V" alt="Avatar" class="w-10 h-10 rounded-full">
+                <div>
+                    <h1 class="text-xl font-bold">Violetta Chat</h1>
+                    <p class="text-xs text-violet-200">En línea</p>
+                </div>
+            </div>
+            <a href="./collaborator_dashboard.html" class="text-violet-200 hover:text-white">
+                <i data-lucide="x" class="w-7 h-7"></i>
+            </a>
+        </header>
+
+        <!-- Área del Chat (ahora bg-gray-50) -->
+        <div id="message-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+            <!-- Los mensajes del chat se agregarán aquí dinámicamente -->
+        </div>
+
+        <!-- Área de Opciones (ahora bg-white) -->
+        <div id="input-container" class="bg-white p-4 shadow-inner border-t border-gray-200">
+            <!-- Los botones de opciones se agregarán aquí dinámicamente -->
+            <p class="text-center text-gray-400 text-sm">Cargando...</p>
+        </div>
+
+    </div> <!-- Fin del contenedor de "Ventana" -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar iconos
+            try {
+                lucide.createIcons();
+            } catch (e) {
+                console.error("Lucide icons failed to load.");
+            }
+
+            // Elementos del DOM (IDs adaptados)
+            const chatWindow = document.getElementById('message-container');
+            const chatOptions = document.getElementById('input-container');
+            
+            // Velocidad de tipeo (en milisegundos por caracter)
+            const TYPING_SPEED = 40; 
+
+            // --- ÁRBOL DE CHAT (Lógica sin cambios) ---
+            const chatTree = {
+                'start': {
+                    messages: [
+                        { type: 'bot', text: "¡Estas son todas las acciones que puedes hacer! 👆🏽 Contesta con la palabra de la que quieres hacer en este momento." }
+                    ],
+                    options: [
+                        { text: "Platicar", nextNode: "menuPlaticar" },
+                        { text: "Curiosear", nextNode: "menuCuriosear" }
+                    ]
+                },
+                'menuPlaticar': {
+                    messages: [
+                        { type: 'bot', text: "¿En qué objetivo quieres trabajar hoy? 🔮 Escribe el número de la opción:" }
+                    ],
+                    options: [
+                        { text: "1. Quiero sentirme tranquilx por una ruptura ❤️‍🩹", nextNode: "introRuptura" },
+                        { text: "2. Quiero crear una relación sana 💕", nextNode: "comingSoon" },
+                        { text: "3. Quiero sentirme bien conmigo mismx ✨", nextNode: "introAmorPropio" }
+                    ]
+                },
+                'menuCuriosear': {
+                    messages: [
+                        { type: 'bot', text: "¡Genial! La sección 'Curiosear' pronto estará llena de artículos y videos." }
+                    ],
+                    options: [
+                        { text: "Entendido", nextNode: "start" }
+                    ]
+                },
+                'introRuptura': {
+                    messages: [
+                        { type: 'bot', text: "Terminar una relación puede doler mucho. No estás solx, cuentas conmigo en este proceso 🔮" },
+                        { type: 'bot', text: "¿Estás pasando por alguno de estos momentos?" }
+                    ],
+                    options: [
+                        { text: "No sé si quiero cortar", nextNode: "comingSoon" },
+                        { text: "Quiero cortar", nextNode: "comingSoon" },
+                        { text: "Ya corté ✂️", nextNode: "dueloIntro" }
+                    ]
+                },
+                'dueloIntro': {
+                    messages: [
+                        { type: 'bot', text: "Cortar es difícil. Esto que sientes puede ser intenso pero recuerda que las emociones no duran para siempre ✂️😢" },
+                        { type: 'bot', text: "Cuando termina una relación, acaba un proyecto de vida y esto causa un duelo amoroso ❤️‍🩹" }
+                    ],
+                    options: [
+                        { text: "Continuar", nextNode: "start" } // Regresamos al inicio por ahora
+                    ]
+                },
+                'introAmorPropio': {
+                    messages: [
+                        { type: 'bot', text: "Ufff... Me encanta que quieras hablar de esto. Es súper importante cuidar la relación que tenemos con nosotrxs mismxs." },
+                        { type: 'bot', text: "Aquí estoy contigo para acompañarte 🔮 Te preparé un par de cosas que podemos hacer para que te sientas mejor contigo." },
+                        { type: 'bot', text: "¿Cuál se te antoja?" }
+                    ],
+                    options: [
+                        { text: "Quiz de autoestima 💟", nextNode: "comingSoon" },
+                        { text: "Historia interactiva 📼🕹", nextNode: "comingSoon" },
+                        { text: "Mailing de autocompasión 💌", nextNode: "comingSoon" }
+                    ]
+                },
+                'comingSoon': {
+                    messages: [
+                        { type: 'bot', text: "Esta sección del chat todavía está en construcción." }
+                    ],
+                    options: [
+                        { text: "Volver al inicio", nextNode: "start" }
+                    ]
+                }
+            };
+            // --- FIN DEL ÁRBOL DE CHAT ---
+
+            let currentNodeKey = 'start'; 
+
+            // --- Lógica de Tipeo (Sin cambios) ---
+            function typeMessage(element, text) {
+                return new Promise((resolve) => {
+                    let i = 0;
+                    const interval = setInterval(() => {
+                        if (i < text.length) {
+                            element.innerHTML += text.charAt(i);
+                            i++;
+                            chatWindow.scrollTop = chatWindow.scrollHeight;
+                        } else {
+                            clearInterval(interval);
+                            resolve(); 
+                        }
+                    }, TYPING_SPEED);
+                });
+            }
+            
+            // --- Lógica de Renderizado (Sin cambios) ---
+            async function renderChatNode(nodeKey) {
+                const node = chatTree[nodeKey];
+                if (!node) {
+                    console.error(`Error: Nodo de chat no encontrado: ${nodeKey}`);
+                    return;
+                }
+                currentNodeKey = nodeKey; 
+
+                if (node.messages) {
+                    for (const message of node.messages) {
+                        await new Promise(resolve => setTimeout(resolve, 1200));
+                        const messageEl = document.createElement('div');
+                        messageEl.className = 'w-full flex justify-start fadeInUp'; 
+                        messageEl.innerHTML = `
+                            <div class="message-bubble-violetta p-3 max-w-xs md:max-w-md"></div>
+                        `;
+                        chatWindow.appendChild(messageEl);
+                        const bubbleInner = messageEl.querySelector('.message-bubble-violetta');
+                        await typeMessage(bubbleInner, message.text);
+                    }
+                }
+
+                if (node.options) {
+                    await new Promise(resolve => setTimeout(resolve, 800)); 
+                    chatOptions.innerHTML = ''; 
+                    const optionsWrapper = document.createElement('div');
+                    optionsWrapper.className = 'flex flex-wrap gap-2 justify-center fadeInUp';
+                    node.options.forEach(option => {
+                        const button = document.createElement('button');
+                        button.dataset.nextNode = option.nextNode;
+                        button.className = 'option-button font-medium py-2 px-4 rounded-full';
+                        button.textContent = option.text;
+                        optionsWrapper.appendChild(button);
+                    });
+                    chatOptions.appendChild(optionsWrapper);
+                }
+            }
+
+            // --- Lógica de Respuesta (Sin cambios) ---
+            function handleUserResponse(e) {
+                const targetButton = e.target.closest('button');
+                if (!targetButton || !targetButton.dataset.nextNode) {
+                    return; 
+                }
+                const nextNodeKey = targetButton.dataset.nextNode;
+                const userResponseText = targetButton.textContent;
+
+                const userMessageEl = document.createElement('div');
+                userMessageEl.className = 'w-full flex justify-end fadeInUp';
+                userMessageEl.innerHTML = `
+                    <div class="message-bubble-user p-3 max-w-xs md:max-w-md">
+                        ${userResponseText}
+                    </div>
+                `;
+                chatWindow.appendChild(userMessageEl);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                chatOptions.innerHTML = '<p class="text-center text-gray-400 text-sm animate-pulse">Violetta está escribiendo...</p>';
+
+                setTimeout(() => {
+                    renderChatNode(nextNodeKey);
+                }, 1500); 
+            }
+
+            // --- INICIALIZACIÓN (Sin cambios) ---
+            chatOptions.addEventListener('click', handleUserResponse);
+            renderChatNode('start');
+        });
+    </script>
+</body>
+</html>
+

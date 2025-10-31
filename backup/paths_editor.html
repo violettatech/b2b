@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Caminos Conversacionales</title>
+    <!-- Cargamos Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargamos Lucide Icons (con defer) -->
+    <!-- *** CORRECCIÓN: Usar lucide.min.js en lugar de lucide-react.min.js *** -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        /* Estilos para el drag and drop (futuro) y modales */
+        .modal-backdrop {
+            transition: opacity 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Contenedor Principal -->
+    <div class="container mx-auto p-6 lg:p-12 max-w-6xl">
+
+        <!-- Encabezado -->
+        <header id="mainHeader" class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Editor de Caminos Conversacionales</h1>
+                <p class="text-gray-600">Configura los pasos de cada módulo de bienestar.</p>
+            </div>
+            <a href="./admin_dashboard.html" id="backButton" class="flex items-center text-violet-600 hover:text-violet-800 transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4 mr-1"></i>
+                Volver al Panel
+            </a>
+        </header>
+
+        <!-- (1) Vista de Lista de Caminos (Por defecto) -->
+        <section id="pathsListView">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Las tarjetas de los caminos se insertarán aquí -->
+            </div>
+        </section>
+
+        <!-- (2) Vista de Editor de Pasos (Oculta) -->
+        <section id="stepsEditorView" class="hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6">Editando: <span id="editorPathTitle" class="text-violet-600"></span></h2>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <div id="stepsListContainer" class="space-y-4 mb-6">
+                    <!-- Los pasos del camino se insertarán aquí -->
+                </div>
+                <button id="addStepBtn" class="w-full px-6 py-3 bg-violet-100 text-violet-700 font-semibold rounded-lg hover:bg-violet-200 flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    Agregar Nuevo Paso
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal para Agregar/Editar Paso -->
+    <div id="stepModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8">
+            <form id="stepForm">
+                <h3 id="modalTitle" class="text-2xl font-bold text-gray-800 mb-6">Agregar Paso</h3>
+                <input type="hidden" id="modalStepId">
+                <input type="hidden" id="modalPathId">
+
+                <div class="space-y-4">
+                    <!-- Tipo de Paso -->
+                    <div>
+                        <label for="stepType" class="block text-sm font-medium text-gray-700 mb-2">Tipo de Paso</label>
+                        <select id="stepType" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                            <option value="botMessage">Mensaje del Bot</option>
+                            <option value="questionOptions">Pregunta (Botones)</option>
+                            <option value="resourceLink">Enlace de Recurso</option>
+                        </select>
+                    </div>
+
+                    <!-- Contenido del Paso -->
+                    <div>
+                        <label for="stepContent" class="block text-sm font-medium text-gray-700 mb-2">Contenido (Texto del bot)</label>
+                        <textarea id="stepContent" rows="4" required class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="Escribe el mensaje del bot aquí..."></textarea>
+                    </div>
+
+                    <!-- Opciones (para Pregunta) -->
+                    <div id="optionsContainer" class="hidden">
+                        <label for="stepOptions" class="block text-sm font-medium text-gray-700 mb-2">Opciones (separadas por comas)</label>
+                        <input type="text" id="stepOptions" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="Opción 1, Opción 2, Opción 3">
+                    </div>
+                    
+                    <!-- URL (para Recurso) -->
+                    <div id="urlContainer" class="hidden">
+                        <label for="stepUrl" class="block text-sm font-medium text-gray-700 mb-2">URL del Recurso</label>
+                        <input type="url" id="stepUrl" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="https://ejemplo.com/recurso">
+                    </div>
+                </div>
+
+                <!-- Botones del Modal -->
+                <div class="flex justify-end gap-4 mt-8">
+                    <button type="button" id="cancelBtn" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-violet-600 text-white rounded-lg font-bold hover:bg-violet-700">
+                        Guardar Paso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación para Eliminar -->
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8 text-center">
+            <i data-lucide="alert-triangle" class="w-16 h-16 text-red-500 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">¿Estás segura?</h3>
+            <p class="text-gray-600 mb-6">Esta acción no se puede deshacer. Se eliminará el paso permanentemente.</p>
+            <div class="flex justify-center gap-4">
+                <button type="button" id="cancelDeleteBtn" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const PATHS_KEY = 'violettaAdminPaths';
+
+        // --- Vistas y Modales ---
+        const pathsListView = document.getElementById('pathsListView');
+        const stepsEditorView = document.getElementById('stepsEditorView');
+        const mainHeader = document.getElementById('mainHeader');
+        const backButton = document.getElementById('backButton');
+        const editorPathTitle = document.getElementById('editorPathTitle');
+        const stepsListContainer = document.getElementById('stepsListContainer');
+        const addStepBtn = document.getElementById('addStepBtn');
+
+        // --- Modal de Paso ---
+        const stepModal = document.getElementById('stepModal');
+        const stepForm = document.getElementById('stepForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalStepId = document.getElementById('modalStepId');
+        const modalPathId = document.getElementById('modalPathId');
+        const stepType = document.getElementById('stepType');
+        const stepContent = document.getElementById('stepContent');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const stepOptions = document.getElementById('stepOptions');
+        const urlContainer = document.getElementById('urlContainer');
+        const stepUrl = document.getElementById('stepUrl');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // --- Modal de Eliminación ---
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        let stepToDelete = { pathId: null, stepId: null };
+
+        // --- Datos ---
+        let allPaths = {};
+
+        function getInitialPaths() {
+            return {
+                'path-1': {
+                    id: 'path-1',
+                    title: 'Acoso y Hostigamiento',
+                    description: 'Detectar señales tempranas, documentación segura y plan de acción.',
+                    steps: [
+                        { id: crypto.randomUUID(), type: 'botMessage', content: 'Hola. Lamento que estés pasando por esto. Este módulo te ayudará a identificar señales de acoso y a saber cómo actuar.' },
+                        { id: crypto.randomUUID(), type: 'questionOptions', content: '¿Has presenciado o experimentado alguna de estas situaciones?', options: 'Comentarios ofensivos,Exclusión deliberada,Burlas constantes', url: '' }
+                    ]
+                },
+                'path-2': {
+                    id: 'path-2',
+                    title: 'Bienestar Relacional',
+                    description: 'Comunicación asertiva, manejo de conflictos y límites saludables.',
+                    steps: []
+                },
+                'path-3': {
+                    id: 'path-3',
+                    title: 'Estereotipos de Género',
+                    description: 'Identificación de sesgos, deconstrucción de creencias y herramientas de cambio.',
+                    steps: []
+                },
+                'path-4': {
+                    id: 'path-4',
+                    title: 'Discriminación Laboral',
+                    description: 'Reconocimiento de patrones, estrategias de respuesta y derechos.',
+                    steps: []
+                },
+                'path-5': {
+                    id: 'path-5',
+                    title: 'Procesos Organizacionales',
+                    description: 'Navegación de cambios, adaptación a nuevos roles y manejo del estrés.',
+                    steps: []
+                }
+            };
+        }
+
+        function loadPaths() {
+            const storedPaths = localStorage.getItem(PATHS_KEY);
+            if (storedPaths) {
+                allPaths = JSON.parse(storedPaths);
+            } else {
+                allPaths = getInitialPaths();
+                savePaths();
+            }
+        }
+
+        function savePaths() {
+            localStorage.setItem(PATHS_KEY, JSON.stringify(allPaths));
+        }
+
+        // --- Vistas ---
+        function showListView() {
+            pathsListView.classList.remove('hidden');
+            stepsEditorView.classList.add('hidden');
+            backButton.href = './admin_dashboard.html';
+            mainHeader.classList.remove('hidden');
+        }
+
+        function showEditorView(pathId) {
+            const path = allPaths[pathId];
+            if (!path) return;
+
+            editorPathTitle.textContent = path.title;
+            modalPathId.value = pathId; // Pre-set pathId for adding new steps
+            
+            pathsListView.classList.add('hidden');
+            stepsEditorView.classList.remove('hidden');
+            
+            // Ocultar el header principal y mostrar un botón de regreso diferente
+            mainHeader.classList.add('hidden');
+            // Cambiar el 'href' del backButton no es necesario si lo manejamos con evento
+            backButton.href = '#'; // Prevenir navegación
+            backButton.onclick = (e) => {
+                e.preventDefault();
+                showListView();
+            };
+            
+            // Ponemos el botón de regreso dentro de la vista de editor (o lo movemos)
+            // Por simplicidad, re-usamos el header, pero lo mostramos
+            mainHeader.classList.remove('hidden');
+            
+            renderSteps(pathId);
+        }
+        
+        // --- Renderizado ---
+        function renderPathsList() {
+            pathsListView.innerHTML = '';
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+
+            Object.values(allPaths).forEach(path => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-2xl shadow-md border border-gray-200 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${path.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4">${path.description}</p>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-500">${path.steps.length} ${path.steps.length === 1 ? 'paso' : 'pasos'}</span>
+                        <button data-path-id="${path.id}" class="edit-path-btn px-4 py-2 bg-violet-600 text-white text-sm font-semibold rounded-lg hover:bg-violet-700">
+                            Editar
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            pathsListView.appendChild(grid);
+        }
+
+        function renderSteps(pathId) {
+            const path = allPaths[pathId];
+            stepsListContainer.innerHTML = '';
+
+            if (path.steps.length === 0) {
+                stepsListContainer.innerHTML = `<p class="text-center text-gray-500 py-4">Este camino aún no tiene pasos. ¡Agrega el primero!</p>`;
+                return;
+            }
+
+            path.steps.forEach((step, index) => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200';
+                
+                let icon = '';
+                let contentPreview = step.content.substring(0, 50) + (step.content.length > 50 ? '...' : '');
+                
+                switch(step.type) {
+                    case 'botMessage': 
+                        icon = `<i data-lucide="message-square" class="w-5 h-5 text-blue-500"></i>`; 
+                        break;
+                    case 'questionOptions': 
+                        icon = `<i data-lucide="message-circle-question" class="w-5 h-5 text-green-500"></i>`; 
+                        contentPreview += ` <span class="text-xs text-gray-500">(${step.options.split(',').length} opc.)</span>`;
+                        break;
+                    case 'resourceLink': 
+                        icon = `<i data-lucide="link" class="w-5 h-5 text-orange-500"></i>`; 
+                        contentPreview = step.url;
+                        break;
+                }
+
+                stepEl.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="flex-shrink-0">${icon}</span>
+                        <div>
+                            <p class="font-medium text-gray-800">Paso ${index + 1}: <span class="text-gray-600">${contentPreview}</span></p>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 flex gap-2">
+                        <button data-path-id="${pathId}" data-step-id="${step.id}" class="edit-step-btn p-2 text-gray-500 hover:text-violet-600 rounded-md">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button data-path-id="${pathId}" data-step-id="${step.id}" class="delete-step-btn p-2 text-gray-500 hover:text-red-600 rounded-md">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                stepsListContainer.appendChild(stepEl);
+            });
+            
+            // Re-inicializar iconos
+            if (window.lucide) {
+                lucide.createIcons();
+            } else {
+                console.warn("Lucide no se cargó a tiempo para renderSteps");
+            }
+        }
+        
+        // --- Lógica de Modales ---
+
+        function openStepModal(pathId = null, stepId = null) {
+            stepForm.reset();
+            
+            // Si pathId viene del botón "Agregar Paso"
+            if (pathId) {
+                 modalPathId.value = pathId;
+            }
+            
+            if (stepId) {
+                // --- Modo Edición ---
+                const path = allPaths[modalPathId.value];
+                const step = path.steps.find(s => s.id === stepId);
+                
+                modalTitle.textContent = 'Editar Paso';
+                modalStepId.value = step.id;
+                stepType.value = step.type;
+                stepContent.value = step.content;
+                stepOptions.value = step.options || '';
+                stepUrl.value = step.url || '';
+                
+            } else {
+                // --- Modo Agregar ---
+                modalTitle.textContent = 'Agregar Nuevo Paso';
+                modalStepId.value = '';
+                // modalPathId.value ya debe estar seteado por showEditorView
+            }
+            
+            updateModalFormVisibility();
+            stepModal.classList.remove('hidden');
+        }
+
+        function closeStepModal() {
+            stepModal.classList.add('hidden');
+        }
+
+        function updateModalFormVisibility() {
+            const type = stepType.value;
+            optionsContainer.classList.toggle('hidden', type !== 'questionOptions');
+            urlContainer.classList.toggle('hidden', type !== 'resourceLink');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const pathId = modalPathId.value;
+            const stepId = modalStepId.value;
+            const path = allPaths[pathId];
+
+            const stepData = {
+                id: stepId || crypto.randomUUID(),
+                type: stepType.value,
+                content: stepContent.value,
+                options: stepOptions.value || '',
+                url: stepUrl.value || ''
+            };
+
+            if (stepId) {
+                // Actualizar paso existente
+                const stepIndex = path.steps.findIndex(s => s.id === stepId);
+                path.steps[stepIndex] = stepData;
+            } else {
+                // Agregar nuevo paso
+                path.steps.push(stepData);
+            }
+
+            savePaths();
+            renderSteps(pathId);
+            closeStepModal();
+        }
+
+        function openDeleteConfirm(pathId, stepId) {
+            stepToDelete = { pathId, stepId };
+            deleteConfirmModal.classList.remove('hidden');
+        }
+        
+        function closeDeleteConfirm() {
+            deleteConfirmModal.classList.add('hidden');
+        }
+        
+        function handleDeleteConfirm() {
+            const { pathId, stepId } = stepToDelete;
+            const path = allPaths[pathId];
+            path.steps = path.steps.filter(s => s.id !== stepId);
+            
+            savePaths();
+            renderSteps(pathId);
+            closeDeleteConfirm();
+            stepToDelete = { pathId: null, stepId: null };
+        }
+
+        // --- Event Listeners ---
+        // *** CAMBIO: Usar 'load' en lugar de 'DOMContentLoaded' ***
+        window.addEventListener('load', () => {
+            loadPaths();
+            renderPathsList();
+            showListView(); // Asegurarse de empezar en la vista de lista
+
+            // Cargar iconos
+            // Ahora 'lucide' debería estar definido
+            if (window.lucide) {
+                lucide.createIcons();
+            } else {
+                 console.error("Lucide icons failed to load.");
+            }
+
+            // Cambiar campos del modal según el tipo
+            stepType.addEventListener('change', updateModalFormVisibility);
+            
+            // Cerrar modal de paso
+            cancelBtn.addEventListener('click', closeStepModal);
+            
+            // Guardar paso
+            stepForm.addEventListener('submit', handleFormSubmit);
+
+            // Abrir editor de pasos
+            pathsListView.addEventListener('click', (e) => {
+                const editBtn = e.target.closest('.edit-path-btn');
+                if (editBtn) {
+                    showEditorView(editBtn.dataset.pathId);
+                }
+            });
+            
+            // Botón "Agregar Paso"
+            addStepBtn.addEventListener('click', () => {
+                openStepModal(modalPathId.value, null);
+            });
+            
+            // Botones "Editar" y "Eliminar" un paso
+            stepsListContainer.addEventListener('click', (e) => {
+                const editBtn = e.target.closest('.edit-step-btn');
+                if (editBtn) {
+                    openStepModal(editBtn.dataset.pathId, editBtn.dataset.stepId);
+                    return;
+                }
+                
+                const deleteBtn = e.target.closest('.delete-step-btn');
+                if (deleteBtn) {
+                    openDeleteConfirm(deleteBtn.dataset.pathId, deleteBtn.dataset.stepId);
+                    return;
+                }
+            });
+            
+            // Lógica del modal de eliminación
+            cancelDeleteBtn.addEventListener('click', closeDeleteConfirm);
+            confirmDeleteBtn.addEventListener('click', handleDeleteConfirm);
+        });
+
+    </script>
+</body>
+</html>
+

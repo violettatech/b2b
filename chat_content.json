@@ -1,0 +1,104 @@
+{
+  "start": {
+    "text": "¡Estas son todas las acciones que puedes hacer! 👆🏽 Contesta con la palabra de la que quieres hacer en este momento. Ejemplo: platicar, curiosear",
+    "options": [
+      { "text": "Platicar 💬", "next": "menuPlaticar" },
+      { "text": "Curiosear 🔭", "next": "menuCuriosear" }
+    ],
+    "type": "options"
+  },
+  "menuCuriosear": {
+    "text": "¡Perfecto! Curiosear es increíble. Esta sección estará lista muy pronto. ¿Volvemos al menú?",
+    "options": [{ "text": "Volver al menú", "next": "start" }],
+    "type": "options"
+  },
+  "menuPlaticar": {
+    "text": "¡Amo! ¿En qué objetivo quieres trabajar hoy? 🔮 Escribe el número de la opción:",
+    "options": [
+      {
+        "text": "1. Quiero sentirme tranquilx por una ruptura ❤️‍🩹",
+        "next": "menuRuptura"
+      },
+      {
+        "text": "2. Quiero crear una relación sana con una persona especial 💕",
+        "next": "menuRelacionSana"
+      },
+      {
+        "text": "3. Quiero sentirme bien conmigo mismx ✨",
+        "next": "menuAmorPropio"
+      }
+    ],
+    "type": "options"
+  },
+  "menuRelacionSana": {
+    "text": "¡Esta sección estará lista muy pronto! Es un gran tema.",
+    "options": [{ "text": "Volver al menú", "next": "start" }],
+    "type": "options"
+  },
+  "menuRuptura": {
+    "text": "Entendido. Terminar una relación puede doler mucho. No estás solx, cuentas conmigo en este proceso 🔮. ¿Estás pasando por alguno de estos momentos?",
+    "options": [
+      { "text": "No sé si quiero cortar", "next": "pronto" },
+      { "text": "Quiero cortar", "next": "pronto" },
+      { "text": "Ya corté ✂️", "next": "introYaCorte" }
+    ],
+    "type": "options"
+  },
+  "introYaCorte": {
+    "text": "Cortar es difícil. Esto que sientes puede ser intenso pero recuerda que las emociones no duran para siempre ✂️😢",
+    "next": "dueloIntro",
+    "type": "message"
+  },
+  "dueloIntro": {
+    "text": "Cuando termina una relación de pareja, acaba un proyecto de vida y esto causa un duelo amoroso ❤️‍🩹",
+    "options": [{ "text": "Continuar...", "next": "pronto" }],
+    "type": "options"
+  },
+  "menuAmorPropio": {
+    "text": "Ufff... Me encanta que quieras hablar de esto. Es súper importante cuidar la relación que tenemos con nosotrxs mismxs.",
+    "next": "amorPropio_1",
+    "type": "message"
+  },
+  "amorPropio_1": {
+    "text": "🌟 Te preparé un par de cosas que podemos hacer para que te sientas mejor contigo. ¿Cuál se te antoja?",
+    "options": [
+      { "text": "Quiz de autoestima 💟", "next": "quizAutoestima_Intro" },
+      { "text": "Historia interactiva 📼🕹", "next": "pronto" },
+      { "text": "Mailing de autocompasión 💌", "next": "pronto" }
+    ],
+    "type": "options"
+  },
+  "quizAutoestima_Intro": {
+    "text": "¡Super {nombre}! Empecemos con el quiz...",
+    "next": "quizAutoestima_1",
+    "type": "message"
+  },
+  "quizAutoestima_1": {
+    "text": "Te voy a enseñar 10 frases sobre la relación contigo mismx. Responde pulsando en los botones, indicando con qué frecuencia te sientes de esa manera: \nPocas veces \nAlgunas veces \nMuchas veces",
+    "options": [{ "text": "¿Listx?", "next": "quizAutoestima_Q1" }],
+    "type": "options"
+  },
+  "quizAutoestima_Q1": {
+    "text": "1. En general, estoy satisfechx conmigo mismo.",
+    "options": [
+      { "text": "Pocas veces", "next": "quizAutoestima_Q2" },
+      { "text": "Algunas veces", "next": "quizAutoestima_Q2" },
+      { "text": "Muchas veces", "next": "quizAutoestima_Q2" }
+    ],
+    "type": "options"
+  },
+  "quizAutoestima_Q2": {
+    "text": "2. A veces pienso que no soy buenx en nada.",
+    "options": [
+      { "text": "Pocas veces", "next": "pronto" },
+      { "text": "Algunas veces", "next": "pronto" },
+      { "text": "Muchas veces", "next": "pronto" }
+    ],
+    "type": "options"
+  },
+  "pronto": {
+    "text": "Esta parte del camino estará lista muy pronto. ¿Volvemos al menú principal?",
+    "options": [{ "text": "Volver al menú", "next": "start" }],
+    "type": "options"
+  }
+}

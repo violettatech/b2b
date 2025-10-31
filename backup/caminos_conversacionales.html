@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violetta B2B - Prototipo de Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a better look */
+        #message-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #message-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        #message-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        #message-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .message-bubble {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-slate-900 flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-lg mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl flex flex-col h-[90vh] md:h-[80vh]">
+        <!-- Chat Header -->
+        <header class="bg-purple-600 dark:bg-purple-700 text-white p-4 flex items-center justify-between rounded-t-2xl shadow-md">
+            <div class="flex items-center space-x-3">
+                <div class="relative">
+                    <div class="w-12 h-12 bg-purple-200 rounded-full flex items-center justify-center text-purple-700 font-bold text-2xl">V</div>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-purple-600 rounded-full"></span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">Violetta</h1>
+                    <p class="text-sm text-purple-200">Confidente Digital</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Messages Container -->
+        <main id="message-container" class="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-50 dark:bg-slate-900/50">
+            <!-- Messages will be appended here -->
+        </main>
+
+        <!-- Input Area -->
+        <footer id="input-container" class="p-4 border-t dark:border-slate-700 bg-white dark:bg-slate-800 rounded-b-2xl">
+            <!-- Input field or options will be rendered here -->
+        </footer>
+    </div>
+
+    <script>
+        const messageContainer = document.getElementById('message-container');
+        const inputContainer = document.getElementById('input-container');
+
+        // --- CONVERSATION DATA & LOGIC ---
+
+        const conversationState = {
+            currentNodeKey: 'start',
+            variables: {}
+        };
+
+        const conversationFlow = {
+            'start': {
+                text: "¡Hola soy Violetta! Tu confidente digital para ayudarte a crear relaciones más sanas 🔮",
+                type: 'message',
+                next: 'askName'
+            },
+            'askName': {
+                text: "¿Cómo te gustaría que te llame?",
+                type: 'prompt',
+                variable: 'nombre',
+                next: 'emergencyNotice'
+            },
+            'emergencyNotice': {
+                text: (vars) => `${vars.nombre} te recuerdo que no soy una línea de emergencia 🆘 si te encuentras en riesgo en este momento llama al 911`,
+                type: 'options',
+                options: [
+                    { text: "¡Platiquemos! 🔮", nextNode: 'askReason' },
+                    { text: "911 🆘", action: () => window.open('tel:911', '_self') }
+                ]
+            },
+            'askReason': {
+                text: (vars) => `¿Qué te trae por aquí hoy ${vars.nombre}?`,
+                type: 'prompt',
+                variable: 'inicio',
+                next: 'askMood'
+            },
+            'askMood': {
+                text: (vars) => `¿Esto que me platicas cómo te hace sentir ${vars.nombre}?`,
+                type: 'options',
+                variable: 'estadoanimoinicial',
+                options: [
+                    { text: "🤩", nextNode: 'dataCollectionStart' },
+                    { text: "🙂", nextNode: 'dataCollectionStart' },
+                    { text: "😐", nextNode: 'dataCollectionStart' },
+                    { text: "😢", nextNode: 'dataCollectionStart' },
+                    { text: "😰", nextNode: 'dataCollectionStart' },
+                ]
+            },
+            'dataCollectionStart': {
+                text: "Para brindarte una mejor experiencia necesito conocerte un poco más. ¡Prometo que es rápido! ⚡️",
+                type: 'message',
+                next: 'mainMenu' // Simplified for prototype
+            },
+            'mainMenu': {
+                text: "¡Listo! Muchas gracias. ¡Ahora sí, a lo que vinimos! 💪\n\n¿De qué te gustaría platicar hoy?",
+                type: 'options',
+                options: [
+                    { text: "Sentirme tranquilx por una ruptura ❤️‍🩹", nextNode: 'ruptureBranch' },
+                    { text: "Sentirme bien conmigo mismx ✨", nextNode: 'selfEsteemBranch' },
+                    { text: "Curiosear en la web", action: () => alert('Redirigiendo a la web "Curioseando"...')},
+                ]
+            },
+            // --- RAMA 1: RUPTURA ---
+            'ruptureBranch': {
+                text: "¿Estás pasando por alguno de estos momentos?",
+                type: 'options',
+                options: [
+                    { text: "No sé si quiero cortar", nextNode: 'ruptureBranch_A' },
+                    { text: "Quiero cortar", nextNode: 'ruptureBranch_B' },
+                    { text: "Ya corté ✂️", nextNode: 'ruptureBranch_C' },
+                ]
+            },
+            'ruptureBranch_A': {
+                text: "Tener dudas es parte normal de una relación. Las dudas nos permiten evaluar qué es mejor para nosotrxs. ¿De qué quieres platicar?",
+                type: 'options',
+                options: [
+                    { text: "Nombrar eso que siento 💬", nextNode: 'endFlow' },
+                    { text: "Miedo a decidir 😰", nextNode: 'endFlow' },
+                    { text: "Dependencia emocional 💘", nextNode: 'endFlow' },
+                    { text: "Volver al menú", nextNode: 'mainMenu' }
+                ]
+            },
+            'ruptureBranch_B': {
+                text: "Cortar es difícil, hasta cuando tú lo decidiste ✂️😢. Puedo darte algunos consejos sobre comunicación asertiva.",
+                type: 'options',
+                options: [
+                    { text: "Ver consejos", nextNode: 'endFlow' },
+                    { text: "Volver al menú", nextNode: 'mainMenu' }
+                ]
+            },
+            'ruptureBranch_C': {
+                text: "Terminar una relación puede doler mucho. No estás solx, cuentas conmigo en este proceso 🔮. ¿Sobre qué te gustaría hablar?",
+                type: 'options',
+                options: [
+                    { text: "El duelo", nextNode: 'endFlow' },
+                    { text: "Hábitos post break up", nextNode: 'endFlow' },
+                    { text: "Reconstruir amor propio", nextNode: 'endFlow' },
+                    { text: "Volver al menú", nextNode: 'mainMenu' }
+                ]
+            },
+            // --- RAMA 2: AMOR PROPIO ---
+            'selfEsteemBranch': {
+                text: "¡Me encanta que quieras hablar de esto! Cuidar la relación con nosotrxs mismxs es súper importante. Te preparé un par de actividades. ¿Cuál se te antoja?",
+                type: 'options',
+                options: [
+                    { text: "Quiz de autoestima 💟", nextNode: 'endFlow' },
+                    { text: "Historia interactiva 📼🕹", nextNode: 'endFlow' },
+                    { text: "Mailing de autocompasión 💌", nextNode: 'endFlow' },
+                    { text: "Volver al menú", nextNode: 'mainMenu' }
+                ]
+            },
+            'endFlow': {
+                text: "Esta es una demo del flujo conversacional. ¡Gracias por explorar!",
+                type: 'options',
+                options: [
+                    { text: "Volver al Menú Principal", nextNode: 'mainMenu' }
+                ]
+            }
+        };
+
+        // --- UI FUNCTIONS ---
+
+        function displayMessage(text, sender = 'violetta', delay = 0) {
+            setTimeout(() => {
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble max-w-xs md:max-w-md p-3 rounded-2xl';
+                bubble.textContent = text;
+
+                if (sender === 'user') {
+                    bubble.classList.add('bg-purple-500', 'text-white', 'self-end', 'rounded-br-none');
+                } else {
+                    bubble.classList.add('bg-gray-200', 'dark:bg-slate-700', 'dark:text-slate-200', 'text-gray-800', 'self-start', 'rounded-bl-none');
+                }
+
+                messageContainer.appendChild(bubble);
+                messageContainer.scrollTop = messageContainer.scrollHeight;
+            }, delay);
+        }
+
+        function showOptions(options) {
+            inputContainer.innerHTML = '';
+            const optionsWrapper = document.createElement('div');
+            optionsWrapper.className = 'flex flex-wrap justify-center gap-2';
+
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-semibold py-2 px-4 rounded-full transition-transform transform hover:scale-105 hover:bg-purple-200 dark:hover:bg-purple-900/80';
+                button.textContent = option.text;
+                button.onclick = () => handleOptionClick(option);
+                optionsWrapper.appendChild(button);
+            });
+            inputContainer.appendChild(optionsWrapper);
+        }
+
+        function showTextInput(variableName, nextNode) {
+            inputContainer.innerHTML = `
+                <form id="text-input-form" class="flex items-center space-x-2">
+                    <input type="text" id="user-input-field" class="flex-1 p-3 border dark:border-slate-600 rounded-full focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-100 dark:bg-slate-700 dark:text-white" placeholder="Escribe tu respuesta..." required autocomplete="off">
+                    <button type="submit" class="bg-purple-600 text-white rounded-full p-3 hover:bg-purple-700 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
+                    </button>
+                </form>
+            `;
+            const form = document.getElementById('text-input-form');
+            const inputField = document.getElementById('user-input-field');
+            inputField.focus();
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const value = inputField.value.trim();
+                if (value) {
+                    handleUserInput(value, variableName, nextNode);
+                }
+            };
+        }
+        
+        // --- EVENT HANDLERS ---
+        
+        function handleUserInput(value, variableName, nextNode) {
+            displayMessage(value, 'user');
+            if (variableName) {
+                conversationState.variables[variableName] = value;
+            }
+            conversationState.currentNodeKey = nextNode;
+            processNode(conversationState.currentNodeKey);
+        }
+
+        function handleOptionClick(option) {
+            if(option.variable !== undefined) {
+                 displayMessage(option.text, 'user');
+                 conversationState.variables[option.variable] = option.text;
+            }
+            if (option.action) {
+                option.action();
+            }
+            if (option.nextNode) {
+                conversationState.currentNodeKey = option.nextNode;
+                processNode(conversationState.currentNodeKey, 500);
+            }
+        }
+        
+        // --- MAIN CONTROLLER ---
+
+        function processNode(nodeKey, delay = 0) {
+            const node = conversationFlow[nodeKey];
+            if (!node) {
+                console.error("Node not found:", nodeKey);
+                return;
+            }
+
+            inputContainer.innerHTML = `<div class="text-center text-gray-400">Violetta está escribiendo...</div>`;
+
+            setTimeout(() => {
+                if (node.text) {
+                    const messageText = typeof node.text === 'function' ? node.text(conversationState.variables) : node.text;
+                    displayMessage(messageText, 'violetta', 500);
+                }
+
+                setTimeout(() => {
+                    switch (node.type) {
+                        case 'message':
+                            conversationState.currentNodeKey = node.next;
+                            processNode(conversationState.currentNodeKey);
+                            break;
+                        case 'prompt':
+                            showTextInput(node.variable, node.next);
+                            break;
+                        case 'options':
+                            showOptions(node.options);
+                            break;
+                    }
+                }, 1000);
+            }, delay);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            processNode(conversationState.currentNodeKey, 500);
+        };
+    </script>
+</body>
+</html>

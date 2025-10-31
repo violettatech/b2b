@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violetta B2B - Dashboard Empresarial</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slide-in {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fade-in 0.4s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in {
+            animation: slide-in 0.3s ease-out;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        input:focus, button:focus, textarea:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        const useIcons = () => {
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }, 100);
+                return () => clearTimeout(timer);
+            });
+        };
+
+        function ViolettaB2BDashboard() {
+            useIcons();
+            
+            const [currentScreen, setCurrentScreen] = useState('dashboard');
+            const [menuOpen, setMenuOpen] = useState(false);
+            const [selectedPath, setSelectedPath] = useState(null);
+            const [conversationStep, setConversationStep] = useState(0);
+            const [userResponses, setUserResponses] = useState({});
+            const [fadeIn, setFadeIn] = useState(true);
+            
+            const [streak, setStreak] = useState(5);
+            const [completedPaths, setCompletedPaths] = useState(1);
+
+            // Definición de los 5 Caminos Conversacionales B2B
+            const conversationalPaths = [
+                {
+                    id: 'acoso-hostigamiento',
+                    title: 'Acoso y Hostigamiento',
+                    icon: 'shield',
+                    color: 'from-red-400 to-pink-400',
+                    description: 'Identifica, documenta y actúa ante situaciones de acoso',
+                    topics: ['Señales tempranas', 'Documentación segura', 'Plan de acción', 'Recursos legales'],
+                    conversation: [
+                        {
+                            type: 'intro',
+                            message: 'Estoy aquí para apoyarte en identificar y manejar situaciones de acoso u hostigamiento laboral. Tu bienestar es lo más importante. 🛡️',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué tipo de situación estás enfrentando?',
+                            options: [
+                                'Comentarios inapropiados repetidos',
+                                'Exclusión o aislamiento del equipo',
+                                'Intimidación o amenazas',
+                                'Discriminación por género/orientación',
+                                'No estoy segura, pero algo no se siente bien'
+                            ]
+                        },
+                        {
+                            type: 'validation',
+                            message: 'Gracias por compartir esto conmigo. Lo que describes es válido y merece ser atendido. Ninguna persona debería sentirse así en su trabajo.',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cuánto tiempo llevas experimentando esta situación?',
+                            options: [
+                                'Es algo reciente (días o semanas)',
+                                'Llevo algunos meses',
+                                'Más de 6 meses',
+                                'Ha sido constante durante mucho tiempo'
+                            ]
+                        },
+                        {
+                            type: 'psychoeducation',
+                            message: 'Es importante que sepas que el acoso laboral tiene un patrón. Reconocer cuánto tiempo llevas en esta situación ayuda a identificar la gravedad y urgencia. 📊',
+                            resource: 'info'
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Has documentado alguno de estos incidentes?',
+                            options: [
+                                'Sí, tengo registros detallados',
+                                'Tengo algunos mensajes o correos guardados',
+                                'No he documentado nada aún',
+                                'No sabía que debía documentar'
+                            ]
+                        },
+                        {
+                            type: 'tool',
+                            message: 'La documentación es crucial. Te comparto una guía de cómo documentar incidentes de manera segura y efectiva: ✏️',
+                            resource: 'document',
+                            actionItems: [
+                                'Fecha, hora y lugar de cada incidente',
+                                'Descripción objetiva de lo ocurrido',
+                                'Testigos presentes (si los hay)',
+                                'Cómo te hizo sentir',
+                                'Guarda correos, mensajes o evidencias'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Has considerado hablar con alguien sobre esta situación?',
+                            options: [
+                                'Ya hablé con RH/mi supervisora',
+                                'He hablado con colegas de confianza',
+                                'No he hablado con nadie aún',
+                                'No sé con quién hablar'
+                            ]
+                        },
+                        {
+                            type: 'guidance',
+                            message: 'Aquí están tus opciones y pasos recomendados según tu situación:',
+                            resource: 'action-plan',
+                            actionItems: [
+                                '1. Documenta todo de forma segura (ya tienes la guía)',
+                                '2. Considera hablar con una persona de confianza en RH',
+                                '3. Conoce tus derechos laborales (NOM-035)',
+                                '4. Si sientes riesgo inmediato, contacta a líneas de apoyo legal',
+                                '5. Cuida tu salud mental - no estás sola'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué te gustaría hacer ahora?',
+                            options: [
+                                'Seguir platicando sobre esto',
+                                'Revisar recursos legales disponibles',
+                                'Hablar sobre cómo cuidar mi bienestar',
+                                'Guardar mi plan de acción y continuar después'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'relational-wellbeing',
+                    title: 'Bienestar Relacional',
+                    icon: 'heart',
+                    color: 'from-purple-400 to-pink-400',
+                    description: 'Fortalece tus vínculos y comunicación en el trabajo',
+                    topics: ['Comunicación asertiva', 'Manejo de conflictos', 'Límites saludables', 'Fortalecimiento de vínculos'],
+                    conversation: [
+                        {
+                            type: 'intro',
+                            message: 'Las relaciones en el trabajo son fundamentales para nuestro bienestar. Aquí exploramos cómo fortalecer tus vínculos laborales. 💜',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué aspecto de tus relaciones laborales te gustaría mejorar?',
+                            options: [
+                                'Comunicación con mi equipo',
+                                'Relación con mi jefa/supervisor',
+                                'Manejo de conflictos',
+                                'Establecer límites saludables',
+                                'Sentirme más conectada con el equipo'
+                            ]
+                        },
+                        {
+                            type: 'validation',
+                            message: 'Reconocer que quieres mejorar tus relaciones laborales es el primer paso. Todas merecemos un ambiente de trabajo donde nos sintamos valoradas y conectadas.',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cómo describirías tu estilo de comunicación actual?',
+                            options: [
+                                'Directa y clara - digo lo que pienso',
+                                'Más bien reservada - prefiero escuchar',
+                                'Evito los conflictos, busco mantener la paz',
+                                'Me cuesta expresar lo que necesito',
+                                'Depende de la situación y la persona'
+                            ]
+                        },
+                        {
+                            type: 'psychoeducation',
+                            message: 'Existen tres estilos principales de comunicación: pasivo, agresivo y asertivo. La comunicación asertiva es expresar tus necesidades con respeto hacia ti y los demás. 🗣️',
+                            resource: 'info'
+                        },
+                        {
+                            type: 'tool',
+                            message: 'Te comparto la técnica DESC para comunicación asertiva:',
+                            resource: 'technique',
+                            actionItems: [
+                                'Describir: "He notado que..."',
+                                'Expresar: "Me siento... porque..."',
+                                'Sugerir: "Me gustaría que..."',
+                                'Consecuencias: "Así podríamos..."'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Hay alguna conversación pendiente que necesites tener?',
+                            options: [
+                                'Sí, con mi jefa sobre mi carga de trabajo',
+                                'Sí, con una compañera sobre un malentendido',
+                                'Sí, sobre establecer límites en mi horario',
+                                'No, pero quiero estar preparada para futuras conversaciones'
+                            ]
+                        },
+                        {
+                            type: 'guidance',
+                            message: 'Preparémonos para esa conversación. Aquí tienes una guía:',
+                            resource: 'guide',
+                            actionItems: [
+                                '1. Define tu objetivo: ¿Qué quieres lograr?',
+                                '2. Elige el momento y lugar adecuado',
+                                '3. Usa "yo" en lugar de "tú" (Yo siento vs Tú haces)',
+                                '4. Escucha activamente la respuesta',
+                                '5. Busca soluciones en conjunto'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Te gustaría practicar cómo iniciar esa conversación?',
+                            options: [
+                                'Sí, ayúdame a estructurar lo que diré',
+                                'Quiero ver ejemplos de frases',
+                                'Prefiero guardar la guía y pensarlo',
+                                'Quisiera hablar de otro tema de relaciones'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'estereotipos',
+                    title: 'Estereotipos',
+                    icon: 'lightbulb',
+                    color: 'from-amber-400 to-orange-400',
+                    description: 'Identifica y deconstruye sesgos que afectan tu entorno',
+                    topics: ['Identificación de sesgos', 'Deconstrucción de creencias', 'Impacto laboral', 'Herramientas de cambio'],
+                    conversation: [
+                        {
+                            type: 'intro',
+                            message: 'Los estereotipos son creencias simplificadas sobre grupos de personas. Vamos a explorar cómo nos afectan en el trabajo. 💡',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Has experimentado alguna de estas situaciones?',
+                            options: [
+                                'Asumen cosas sobre mí por mi género',
+                                'Me asignan tareas basadas en estereotipos',
+                                'Siento que no me toman en serio',
+                                'Comentarios sobre "cómo deberían ser las mujeres"',
+                                'He notado sesgos hacia otras compañeras'
+                            ]
+                        },
+                        {
+                            type: 'validation',
+                            message: 'Los estereotipos limitan nuestro potencial y crean ambientes injustos. Tu experiencia es válida y merece ser reconocida.',
+                            resource: null
+                        },
+                        {
+                            type: 'psychoeducation',
+                            message: 'Los sesgos inconscientes son creencias automáticas que todos tenemos. El primer paso es reconocerlos para poder cambiarlos. 🧠',
+                            resource: 'info'
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cuál de estos estereotipos has identificado en tu entorno?',
+                            options: [
+                                'Roles de género (tareas "femeninas" vs "masculinas")',
+                                'Liderazgo (cómo debe verse/actuar una líder)',
+                                'Maternidad (asumir disponibilidad o compromiso)',
+                                'Emocionalidad ("demasiado sensible")',
+                                'Varios de estos'
+                            ]
+                        },
+                        {
+                            type: 'tool',
+                            message: 'Reconocer el estereotipo es el primer paso. Aquí tienes estrategias para responder:',
+                            resource: 'strategies',
+                            actionItems: [
+                                '1. Nombra el sesgo: "Eso suena como un estereotipo de género"',
+                                '2. Pide clarificación: "¿Por qué asumes eso?"',
+                                '3. Comparte datos o ejemplos contrarios',
+                                '4. Establece límites: "Prefiero que evalúes mi trabajo, no suposiciones"',
+                                '5. Busca aliadas para generar cambio cultural'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Te sientes preparada para responder a estas situaciones?',
+                            options: [
+                                'Sí, pero quiero practicar frases específicas',
+                                'Me da nervios confrontar, necesito más herramientas',
+                                'Prefiero hablar primero con RH',
+                                'Quiero entender mejor cómo generar cambio sistémico'
+                            ]
+                        },
+                        {
+                            type: 'guidance',
+                            message: 'El cambio puede ser individual y colectivo. Aquí tienes opciones:',
+                            resource: 'change-options',
+                            actionItems: [
+                                'Nivel personal: Usa técnicas de respuesta asertiva',
+                                'Nivel equipo: Propone conversaciones sobre sesgos',
+                                'Nivel organización: Involucra a RH en talleres de sensibilización',
+                                'Red de apoyo: Conecta con otras mujeres enfrentando lo mismo',
+                                'Autocuidado: No eres responsable de educar a todos'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué paso te gustaría dar ahora?',
+                            options: [
+                                'Practicar respuestas para mi situación específica',
+                                'Ver recursos sobre sesgos inconscientes',
+                                'Hablar sobre cómo cuidar mi energía emocional',
+                                'Guardar estas estrategias para reflexionar'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'discriminacion',
+                    title: 'Discriminación',
+                    icon: 'users',
+                    color: 'from-blue-400 to-indigo-400',
+                    description: 'Reconoce patrones y accede a recursos de apoyo',
+                    topics: ['Reconocimiento de patrones', 'Estrategias de respuesta', 'Derechos y recursos', 'Red de apoyo'],
+                    conversation: [
+                        {
+                            type: 'intro',
+                            message: 'La discriminación es un trato injusto basado en características personales. Estoy aquí para apoyarte a reconocerla y actuar. 🤝',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cuál de estas situaciones has experimentado?',
+                            options: [
+                                'Trato diferente por mi género',
+                                'Oportunidades limitadas sin razón clara',
+                                'Comentarios o "bromas" ofensivas',
+                                'Exclusión de reuniones o proyectos importantes',
+                                'Siento que no se valora mi trabajo igual que otros'
+                            ]
+                        },
+                        {
+                            type: 'validation',
+                            message: 'Ninguna persona merece ser tratada de manera injusta. Tu experiencia es importante y tiene solución. Estoy aquí contigo. 💜',
+                            resource: null
+                        },
+                        {
+                            type: 'psychoeducation',
+                            message: 'La discriminación puede ser directa (evidente) o indirecta (políticas que parecen neutrales pero afectan desproporcionadamente). Ambas son ilegales. 📋',
+                            resource: 'info'
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Has identificado un patrón en estas situaciones?',
+                            options: [
+                                'Sí, es constante con una persona específica',
+                                'Sí, ocurre en ciertos contextos (reuniones, evaluaciones)',
+                                'Es más sutil, pero lo noto acumulado',
+                                'No estoy segura si es discriminación o coincidencia'
+                            ]
+                        },
+                        {
+                            type: 'tool',
+                            message: 'Identificar patrones es clave. Usa este marco para documentar:',
+                            resource: 'documentation',
+                            actionItems: [
+                                'Qué: Describe objetivamente lo que pasó',
+                                'Cuándo: Fecha y hora específicas',
+                                'Dónde: Contexto y lugar',
+                                'Quién: Personas involucradas y testigos',
+                                'Impacto: Cómo te afectó profesional y emocionalmente'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Conoces tus derechos laborales respecto a discriminación?',
+                            options: [
+                                'Sí, conozco bien mis derechos',
+                                'Tengo una idea general pero no detalles',
+                                'No, no estoy familiarizada',
+                                'No sabía que tenía derechos específicos'
+                            ]
+                        },
+                        {
+                            type: 'guidance',
+                            message: 'Estos son tus derechos fundamentales en México (NOM-035 y Ley Federal del Trabajo):',
+                            resource: 'rights',
+                            actionItems: [
+                                '✓ Ambiente libre de discriminación y violencia',
+                                '✓ Igualdad de oportunidades y trato',
+                                '✓ Procedimiento de quejas confidencial',
+                                '✓ Protección contra represalias',
+                                '✓ Acceso a recursos legales (CONAPRED, STPS)'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cuál sería tu siguiente paso ideal?',
+                            options: [
+                                'Hablar con RH de mi empresa',
+                                'Buscar asesoría legal externa',
+                                'Documentar más antes de actuar',
+                                'Hablar con una líder o mentor de confianza',
+                                'Entender mejor mis opciones primero'
+                            ]
+                        },
+                        {
+                            type: 'resource',
+                            message: 'Aquí tienes recursos de apoyo según tu siguiente paso:',
+                            resource: 'support-network',
+                            actionItems: [
+                                'CONAPRED: Consejo Nacional para Prevenir la Discriminación',
+                                'STPS: Secretaría del Trabajo - Inspecciones laborales',
+                                'Tu sindicato o representación laboral (si aplica)',
+                                'ONGs especializadas en derechos laborales de mujeres',
+                                'Líneas de asesoría legal gratuita'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cómo te sientes con la información que hemos revisado?',
+                            options: [
+                                'Más clara sobre qué hacer',
+                                'Empoderada para actuar',
+                                'Aún insegura pero más informada',
+                                'Necesito procesar esto primero',
+                                'Quiero seguir platicando'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'procesos',
+                    title: 'Procesos Organizacionales',
+                    icon: 'trending-up',
+                    color: 'from-green-400 to-teal-400',
+                    description: 'Navega cambios y fortalece tu adaptación laboral',
+                    topics: ['Cambios organizacionales', 'Nuevos roles', 'Estrés laboral', 'Integración de equipos'],
+                    conversation: [
+                        {
+                            type: 'intro',
+                            message: 'Los cambios en el trabajo pueden generar incertidumbre. Vamos a explorar cómo navegar estos procesos con confianza. 🌱',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué tipo de cambio estás enfrentando?',
+                            options: [
+                                'Nuevo rol o promoción',
+                                'Cambio de equipo o área',
+                                'Reestructuración organizacional',
+                                'Nueva jefatura o liderazgo',
+                                'Cambios en procesos o tecnología'
+                            ]
+                        },
+                        {
+                            type: 'validation',
+                            message: 'Los cambios, aunque sean positivos, pueden ser estresantes. Es normal sentir incertidumbre. Tu adaptabilidad es una fortaleza. 💪',
+                            resource: null
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Cómo te sientes ante este cambio?',
+                            options: [
+                                'Entusiasmada pero nerviosa',
+                                'Abrumada, es mucho a la vez',
+                                'Resistente, no pedí este cambio',
+                                'Confundida, no sé qué esperar',
+                                'Mezcla de todo'
+                            ]
+                        },
+                        {
+                            type: 'psychoeducation',
+                            message: 'El cambio organizacional tiene etapas: negación, resistencia, exploración y compromiso. Reconocer dónde estás ayuda a avanzar. 📊',
+                            resource: 'info'
+                        },
+                        {
+                            type: 'tool',
+                            message: 'Estrategias para navegar el cambio efectivamente:',
+                            resource: 'strategies',
+                            actionItems: [
+                                '1. Busca claridad: Haz preguntas sobre expectativas',
+                                '2. Identifica qué permanece: No todo cambia',
+                                '3. Define tus prioridades: ¿Qué necesitas primero?',
+                                '4. Pide apoyo específico: Mentores, capacitación, recursos',
+                                '5. Date tiempo: La adaptación es un proceso'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué aspecto del cambio te genera más estrés?',
+                            options: [
+                                'Aprender cosas nuevas rápidamente',
+                                'Relacionarme con personas nuevas',
+                                'Demostrar mi valor en el nuevo contexto',
+                                'Balance entre lo nuevo y responsabilidades existentes',
+                                'Incertidumbre sobre el futuro'
+                            ]
+                        },
+                        {
+                            type: 'guidance',
+                            message: 'Plan de acción personalizado para tu situación:',
+                            resource: 'action-plan',
+                            actionItems: [
+                                'Semana 1-2: Observa, pregunta, aprende sin presión',
+                                'Mes 1: Identifica aliadas y recursos clave',
+                                'Mes 2-3: Establece tu ritmo y límites saludables',
+                                'Ongoing: Check-ins con tu líder sobre progreso',
+                                'Autocuidado: Mantén rutinas que te dan estabilidad'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Tienes una red de apoyo en esta transición?',
+                            options: [
+                                'Sí, tengo personas en quienes confiar',
+                                'Algunos contactos, pero podría fortalecer',
+                                'Me siento bastante sola en esto',
+                                'No sé a quién acudir'
+                            ]
+                        },
+                        {
+                            type: 'tool',
+                            message: 'Construir tu red de apoyo durante el cambio:',
+                            resource: 'network',
+                            actionItems: [
+                                'Mentor formal o informal en tu nueva área',
+                                'Par (alguien en situación similar)',
+                                'Aliada en tu equipo anterior (continuidad)',
+                                'Persona en RH o desarrollo organizacional',
+                                'Coach o terapeuta externo si el estrés es alto'
+                            ]
+                        },
+                        {
+                            type: 'question',
+                            message: '¿Qué te ayudaría más en este momento?',
+                            options: [
+                                'Técnicas para manejar el estrés del cambio',
+                                'Estrategias de comunicación en el nuevo contexto',
+                                'Cómo pedir lo que necesito',
+                                'Reforzar mi confianza en mi capacidad',
+                                'Seguir platicando sobre mi situación'
+                            ]
+                        }
+                    ]
+                }
+            ];
+
+            const navigateTo = (screen) => {
+                setFadeIn(false);
+                setTimeout(() => {
+                    setCurrentScreen(screen);
+                    setFadeIn(true);
+                }, 150);
+            };
+
+            const startConversation = (path) => {
+                setSelectedPath(path);
+                setConversationStep(0);
+                setUserResponses({});
+                navigateTo('conversation');
+            };
+
+            const handleConversationResponse = (response) => {
+                setUserResponses({
+                    ...userResponses,
+                    [conversationStep]: response
+                });
+                
+                if (conversationStep < selectedPath.conversation.length - 1) {
+                    setTimeout(() => {
+                        setConversationStep(conversationStep + 1);
+                    }, 500);
+                }
+            };
+
+            const getIconElement = (iconName, className) => {
+                return React.createElement('i', {
+                    'data-lucide': iconName,
+                    className: className
+                });
+            };
+
+            const Dashboard = () => (
+                <div className={`min-h-screen bg-gradient-to-b from-purple-50 via-white to-purple-50 pb-24 ${fadeIn ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}>
+                    <div className="bg-white shadow-sm p-4 border-b border-purple-100">
+                        <div className="flex justify-between items-center max-w-4xl mx-auto">
+                            <div>
+                                <h1 className="text-xl font-semibold text-purple-900">Violetta</h1>
+                                <p className="text-xs text-purple-500">Tu compañera de bienestar laboral</p>
+                            </div>
+                            <button onClick={() => setMenuOpen(true)} className="hover:scale-110 transition-transform">
+                                {getIconElement('menu', 'w-6 h-6 text-purple-600')}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="max-w-4xl mx-auto p-4 space-y-6">
+                        <div className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 shadow-md">
+                            <h2 className="text-2xl font-light text-purple-900 mb-2">Hola, María 💜</h2>
+                            <p className="text-purple-700 text-sm">¿En qué te puedo acompañar hoy?</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-white rounded-3xl p-5 shadow-md border border-purple-100">
+                                <div className="flex items-center justify-between mb-2">
+                                    {getIconElement('award', 'w-8 h-8 text-amber-400')}
+                                </div>
+                                <p className="text-3xl font-light text-purple-900">{completedPaths}</p>
+                                <p className="text-xs text-purple-500 mt-1">Caminos completados</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="text-lg font-semibold text-purple-900 mb-4 px-2">Caminos Conversacionales</h3>
+                            <div className="space-y-3">
+                                {conversationalPaths.map((path) => (
+                                    <button
+                                        key={path.id}
+                                        onClick={() => startConversation(path)}
+                                        className="w-full bg-white rounded-3xl p-5 shadow-md hover:shadow-xl transition-all text-left border border-purple-100 hover:scale-[1.02] active:scale-[0.98]"
+                                    >
+                                        <div className="flex items-start gap-4">
+                                            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${path.color} flex items-center justify-center flex-shrink-0`}>
+                                                {getIconElement(path.icon, 'w-6 h-6 text-white')}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-purple-900 font-semibold mb-1">{path.title}</h4>
+                                                <p className="text-sm text-purple-600 mb-2">{path.description}</p>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {path.topics.slice(0, 2).map((topic, idx) => (
+                                                        <span key={idx} className="text-xs bg-purple-50 text-purple-600 px-2 py-1 rounded-full">
+                                                            {topic}
+                                                        </span>
+                                                    ))}
+                                                    {path.topics.length > 2 && (
+                                                        <span className="text-xs text-purple-400 px-2 py-1">
+                                                            +{path.topics.length - 2} más
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="text-lg font-semibold text-purple-900 mb-4 px-2">Acceso Rápido</h3>
+                            <div className="grid grid-cols-2 gap-4">
+                                <button 
+                                    onClick={() => navigateTo('journal')}
+                                    className="bg-white rounded-3xl p-5 shadow-md hover:shadow-xl transition-all text-left border border-purple-100 hover:scale-105 active:scale-95"
+                                >
+                                    {getIconElement('book-open', 'w-8 h-8 text-purple-400 mb-3')}
+                                    <h4 className="text-purple-900 font-semibold">Diario</h4>
+                                    <p className="text-xs text-purple-500 mt-1">Reflexiones</p>
+                                </button>
+
+                                <button className="bg-white rounded-3xl p-5 shadow-md hover:shadow-xl transition-all text-left border border-purple-100 hover:scale-105 active:scale-95">
+                                    {getIconElement('shield', 'w-8 h-8 text-purple-400 mb-3')}
+                                    <h4 className="text-purple-900 font-semibold">Plan de Apoyo</h4>
+                                    <p className="text-xs text-purple-500 mt-1">Emergencia</p>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <BottomNav current="dashboard" />
+                </div>
+            );
+
+            const ConversationScreen = () => {
+                if (!selectedPath) return null;
+                
+                const currentMessage = selectedPath.conversation[conversationStep];
+
+                const getResourceLabel = (resource) => {
+                    const labels = {
+                        'info': '📚 Info clave',
+                        'technique': '🛠️ Técnica',
+                        'guide': '📋 Guía',
+                        'document': '📝 Documentación',
+                        'action-plan': '🎯 Plan de acción',
+                        'strategies': '💡 Estrategias',
+                        'rights': '⚖️ Tus derechos',
+                        'support-network': '🤝 Red de apoyo',
+                        'change-options': '🔄 Opciones de cambio',
+                        'network': '👥 Red de apoyo'
+                    };
+                    return labels[resource] || '';
+                };
+
+                return (
+                    <div className={`min-h-screen bg-gradient-to-b from-purple-50 to-white pb-24 ${fadeIn ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}>
+                        <div className="bg-white shadow-sm p-4 border-b border-purple-100">
+                            <div className="flex items-center gap-3 max-w-4xl mx-auto">
+                                <button 
+                                    onClick={() => navigateTo('dashboard')} 
+                                    className="hover:scale-110 transition-transform"
+                                >
+                                    <div className={`w-10 h-10 bg-gradient-to-br ${selectedPath.color} rounded-full flex items-center justify-center`}>
+                                        {getIconElement(selectedPath.icon, 'w-5 h-5 text-white')}
+                                    </div>
+                                </button>
+                                <div className="flex-1">
+                                    <h2 className="text-base font-semibold text-purple-900">{selectedPath.title}</h2>
+                                    <p className="text-xs text-purple-500">Paso {conversationStep + 1} de {selectedPath.conversation.length}</p>
+                                </div>
+                                <div className="text-xs text-purple-400">
+                                    {Math.round(((conversationStep + 1) / selectedPath.conversation.length) * 100)}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="max-w-4xl mx-auto p-4 space-y-4">
+                            <div className="w-full bg-purple-100 rounded-full h-2 overflow-hidden">
+                                <div 
+                                    className={`h-full bg-gradient-to-r ${selectedPath.color} transition-all duration-500`}
+                                    style={{ width: `${((conversationStep + 1) / selectedPath.conversation.length) * 100}%` }}
+                                />
+                            </div>
+
+                            <div className="space-y-4">
+                                <div className="flex justify-start animate-fade-in">
+                                    <div className="bg-white rounded-3xl rounded-tl-sm p-5 max-w-md shadow-sm border border-purple-100">
+                                        <p className="text-purple-700 leading-relaxed">{currentMessage.message}</p>
+                                        
+                                        {currentMessage.resource && (
+                                            <div className="mt-3 pt-3 border-t border-purple-100">
+                                                <p className="text-xs text-purple-500 uppercase font-semibold mb-2">
+                                                    {getResourceLabel(currentMessage.resource)}
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        {currentMessage.actionItems && (
+                                            <div className="mt-3 space-y-2">
+                                                {currentMessage.actionItems.map((item, idx) => (
+                                                    <div key={idx} className="flex items-start gap-2 text-sm text-purple-600">
+                                                        <span className="text-purple-400 mt-0.5">•</span>
+                                                        <span>{item}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {currentMessage.options && (
+                                    <div className="space-y-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+                                        {currentMessage.options.map((option, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => handleConversationResponse(option)}
+                                                className="w-full bg-purple-50 hover:bg-purple-100 text-purple-700 text-left p-4 rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] border border-purple-200"
+                                            >
+                                                {option}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {!currentMessage.options && conversationStep < selectedPath.conversation.length - 1 && (
+                                    <button
+                                        onClick={() => handleConversationResponse('continue')}
+                                        className="w-full bg-gradient-to-r from-purple-400 to-pink-400 text-white py-4 rounded-full font-medium hover:scale-105 active:scale-95 transition-all shadow-md"
+                                    >
+                                        Continuar →
+                                    </button>
+                                )}
+
+                                {conversationStep === selectedPath.conversation.length - 1 && !currentMessage.options && (
+                                    <div className="space-y-3">
+                                        <button
+                                            onClick={() => {
+                                                setCompletedPaths(completedPaths + 1);
+                                                navigateTo('dashboard');
+                                            }}
+                                            className="w-full bg-gradient-to-r from-purple-400 to-pink-400 text-white py-4 rounded-full font-medium hover:scale-105 active:scale-95 transition-all shadow-md"
+                                        >
+                                            Guardar y volver al inicio 💜
+                                        </button>
+                                        <button
+                                            onClick={() => navigateTo('journal')}
+                                            className="w-full border-2 border-purple-300 text-purple-600 py-4 rounded-full font-medium hover:bg-purple-50 hover:scale-105 active:scale-95 transition-all"
+                                        >
+                                            Reflexionar en mi diario
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <BottomNav current="conversation" />
+                    </div>
+                );
+            };
+
+            const SideMenu = () => (
+                <div className="fixed inset-0 bg-black bg-opacity-50 z-50 animate-fade-in" onClick={() => setMenuOpen(false)}>
+                    <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-xl p-6 animate-slide-in" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => setMenuOpen(false)} className="absolute top-6 right-6 hover:scale-110 transition-transform">
+                            {getIconElement('x', 'w-6 h-6 text-purple-600')}
+                        </button>
+
+                        <div className="mt-12 space-y-6">
+                            <div className="pb-4 border-b border-purple-100">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
+                                        <span className="text-white font-semibold">M</span>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-purple-900">María García</p>
+                                        <p className="text-xs text-purple-500">Empresa XYZ</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onClick={() => { navigateTo('dashboard'); setMenuOpen(false); }} className="w-full text-left p-3 hover:bg-purple-50 rounded-2xl transition-colors">
+                                <div className="flex items-center gap-3">
+                                    {getIconElement('home', 'w-5 h-5 text-purple-600')}
+                                    <span className="text-purple-900">Inicio</span>
+                                </div>
+                            </button>
+
+                            <button className="w-full text-left p-3 hover:bg-purple-50 rounded-2xl transition-colors">
+                                <div className="flex items-center gap-3">
+                                    {getIconElement('target', 'w-5 h-5 text-purple-600')}
+                                    <span className="text-purple-900">Mis Objetivos</span>
+                                </div>
+                            </button>
+
+                            <button className="w-full text-left p-3 hover:bg-purple-50 rounded-2xl transition-colors">
+                                <div className="flex items-center gap-3">
+                                    {getIconElement('award', 'w-5 h-5 text-purple-600')}
+                                    <span className="text-purple-900">Logros</span>
+                                </div>
+                            </button>
+
+                            <button className="w-full text-left p-3 hover:bg-purple-50 rounded-2xl transition-colors">
+                                <div className="flex items-center gap-3">
+                                    {getIconElement('file-text', 'w-5 h-5 text-purple-600')}
+                                    <span className="text-purple-900">Recursos</span>
+                                </div>
+                            </button>
+
+                            <div className="pt-4 border-t border-purple-100">
+                                <button className="w-full text-left p-3 hover:bg-red-50 rounded-2xl transition-colors">
+                                    <div className="flex items-center gap-3">
+                                        {getIconElement('log-out', 'w-5 h-5 text-red-600')}
+                                        <span className="text-red-600">Cerrar sesión</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const BottomNav = ({ current }) => (
+                <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-purple-100 shadow-lg z-40">
+                    <div className="max-w-4xl mx-auto flex justify-around items-center py-3">
+                        <button 
+                            onClick={() => navigateTo('dashboard')}
+                            className={`flex flex-col items-center gap-1 transition-all ${current === 'dashboard' ? 'text-purple-600 scale-110' : 'text-purple-300 hover:scale-105'}`}
+                        >
+                            {getIconElement('home', 'w-6 h-6')}
+                            <span className="text-xs">Inicio</span>
+                        </button>
+
+                        <button 
+                            className={`flex flex-col items-center gap-1 transition-all ${current === 'conversation' ? 'text-purple-600 scale-110' : 'text-purple-300 hover:scale-105'}`}
+                        >
+                            {getIconElement('message-circle', 'w-6 h-6')}
+                            <span className="text-xs">Conversar</span>
+                        </button>
+
+                        <button 
+                            onClick={() => navigateTo('journal')}
+                            className={`flex flex-col items-center gap-1 transition-all ${current === 'journal' ? 'text-purple-600 scale-110' : 'text-purple-300 hover:scale-105'}`}
+                        >
+                            {getIconElement('book-open', 'w-6 h-6')}
+                            <span className="text-xs">Diario</span>
+                        </button>
+
+                        <button 
+                            className={`flex flex-col items-center gap-1 transition-all ${current === 'resources' ? 'text-purple-600 scale-110' : 'text-purple-300 hover:scale-105'}`}
+                        >
+                            {getIconElement('file-text', 'w-6 h-6')}
+                            <span className="text-xs">Recursos</span>
+                        </button>
+                    </div>
+                </div>
+            );
+
+            return (
+                <>
+                    {currentScreen === 'dashboard' && <Dashboard />}
+                    {currentScreen === 'conversation' && <ConversationScreen />}
+                    {menuOpen && <SideMenu />}
+                </>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ViolettaB2BDashboard />);
+    </script>
+</body>
+</html>

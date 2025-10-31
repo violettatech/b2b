@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design System B - Documentación Completa</title>
+    
+    <!-- Fonts (Manrope y Roboto Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    
+    <style>
+        /* =========================================
+         * CSS VARIABLES (TOKENS)
+         * ========================================= */
+        :root {
+            /* Colores: Purple */
+            --vlt-purple-50: #faf5ff;
+            --vlt-purple-100: #f3e8ff;
+            --vlt-purple-200: #e9d5ff;
+            --vlt-purple-300: #d8b4fe;
+            --vlt-purple-400: #c084fc;
+            --vlt-purple-500: #a855f7;
+            --vlt-purple-600: #9333ea;
+            --vlt-purple-700: #7e22ce;
+            --vlt-purple-800: #6b21a8;
+            --vlt-purple-900: #581c87;
+            
+            /* Colores: Pink (Acento) */
+            --vlt-pink-400: #f472b6;
+
+            /* Colores: Neutrales (Grays) */
+            --vlt-gray-50: #f9fafb;
+            --vlt-gray-100: #f3f4f6;
+            --vlt-gray-200: #e5e7eb;
+            --vlt-gray-300: #d1d5db;
+            --vlt-gray-400: #9ca3af;
+            --vlt-gray-500: #6b7280;
+            --vlt-gray-600: #4b5563;
+            --vlt-gray-700: #374151;
+            --vlt-gray-800: #1f2937;
+            --vlt-gray-900: #111827;
+
+            /* Colores: Semánticos */
+            --vlt-success: #10b981;
+            --vlt-success-light: #d1fae5;
+            --vlt-success-dark: #059669;
+            --vlt-error: #ef4444;
+            --vlt-error-light: #fee2e2;
+            --vlt-error-dark: #dc2626;
+            --vlt-warning: #f59e0b;
+            --vlt-warning-light: #fef3c7;
+            --vlt-warning-dark: #d97706;
+
+            /* Colores: Base */
+            --vlt-white: #ffffff;
+            --vlt-black: #000000;
+            
+            /* Gradientes */
+            --vlt-gradient-primary: linear-gradient(135deg, var(--vlt-purple-400) 0%, var(--vlt-pink-400) 100%);
+
+            /* Tipografía: Fuentes */
+            --vlt-font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --vlt-font-mono: 'Roboto Mono', ui-monospace, Menlo, Monaco, 'Cascadia Mono', 'Segoe UI Mono', monospace;
+
+            /* Tipografía: Tamaños */
+            --vlt-text-xs: 0.75rem;
+            --vlt-text-sm: 0.875rem;
+            --vlt-text-base: 1rem;
+            --vlt-text-lg: 1.125rem;
+            --vlt-text-xl: 1.25rem;
+            --vlt-text-2xl: 1.5rem;
+            --vlt-text-3xl: 1.875rem;
+            --vlt-text-4xl: 2.25rem;
+
+            /* Tipografía: Pesos */
+            --vlt-font-light: 300;
+            --vlt-font-normal: 400;
+            --vlt-font-medium: 500;
+            --vlt-font-semibold: 600;
+            --vlt-font-bold: 700;
+
+            /* Tipografía: Alturas de línea */
+            --vlt-leading-none: 1;
+            --vlt-leading-tight: 1.25;
+            --vlt-leading-normal: 1.5;
+            --vlt-leading-relaxed: 1.625;
+
+            /* Espaciado (4px base) */
+            --vlt-space-0: 0;
+            --vlt-space-1: 0.25rem;
+            --vlt-space-2: 0.5rem;
+            --vlt-space-3: 0.75rem;
+            --vlt-space-4: 1rem;
+            --vlt-space-5: 1.25rem;
+            --vlt-space-6: 1.5rem;
+            --vlt-space-8: 2rem;
+            --vlt-space-10: 2.5rem;
+            --vlt-space-12: 3rem;
+            --vlt-space-16: 4rem;
+
+            /* Bordes y Radios */
+            --vlt-radius-sm: 0.25rem;
+            --vlt-radius-md: 0.5rem;
+            --vlt-radius-lg: 1rem;
+            --vlt-radius-xl: 1.5rem;
+            --vlt-radius-full: 9999px;
+            --vlt-border-width: 1px;
+            --vlt-border-width-2: 2px;
+            --vlt-border-color: var(--vlt-purple-200);
+
+            /* Sombras */
+            --vlt-shadow-xs: 0 1px 2px 0 rgba(88, 28, 135, 0.05);
+            --vlt-shadow-sm: 0 1px 3px 0 rgba(88, 28, 135, 0.1), 0 1px 2px 0 rgba(88, 28, 135, 0.06);
+            --vlt-shadow-md: 0 4px 6px -1px rgba(88, 28, 135, 0.1), 0 2px 4px -1px rgba(88, 28, 135, 0.06);
+            --vlt-shadow-lg: 0 10px 15px -3px rgba(88, 28, 135, 0.1), 0 4px 6px -2px rgba(88, 28, 135, 0.05);
+            --vlt-shadow-xl: 0 20px 25px -5px rgba(88, 28, 135, 0.1), 0 10px 10px -5px rgba(--vlt-purple-900, 0.04);
+            
+            /* Sombra para Focus Ring */
+            --vlt-focus-ring: 0 0 0 3px rgba(192, 132, 252, 0.4);
+
+            /* Transiciones */
+            --vlt-transition-fast: all 150ms ease-out;
+            --vlt-transition-base: all 250ms ease-out;
+
+            /* Z-Index */
+            --vlt-z-10: 10;
+            --vlt-z-20: 20;
+            --vlt-z-30: 30;
+            --vlt-z-40: 40;
+            --vlt-z-50: 50;
+        }
+
+        /* =========================================
+         * ESTILOS BASE Y RESET
+         * ========================================= */
+        
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
+            scroll-padding-top: 2rem;
+        }
+
+        body {
+            font-family: var(--vlt-font-sans);
+            font-size: var(--vlt-text-base);
+            font-weight: var(--vlt-font-normal);
+            line-height: var(--vlt-leading-relaxed);
+            color: var(--vlt-gray-700);
+            background-color: var(--vlt-white);
+        }
+        
+        /* Oculto pero accesible */
+        .vlt-sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        
+        /* =========================================
+         * LAYOUT PRINCIPAL
+         * ========================================= */
+        
+        .vlt-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+        
+        .vlt-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background-color: var(--vlt-gray-50);
+            border-right: var(--vlt-border-width) solid var(--vlt-gray-200);
+            padding: var(--vlt-space-6);
+            overflow-y: auto;
+            z-index: var(--vlt-z-10);
+        }
+        
+        .vlt-main-content {
+            grid-column: 2 / -1;
+            padding: var(--vlt-space-8) var(--vlt-space-10);
+            min-width: 0;
+        }
+        
+        @media (max-width: 1024px) {
+            .vlt-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .vlt-sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: var(--vlt-border-width) solid var(--vlt-gray-200);
+                padding: var(--vlt-space-4);
+                overflow-y: visible;
+            }
+            
+            .vlt-main-content {
+                grid-column: 1 / -1;
+                padding: var(--vlt-space-6) var(--vlt-space-4);
+            }
+        }
+        
+        /* =========================================
+         * TIPOGRAFÍA
+         * ========================================= */
+        
+        .vlt-h1 {
+            font-size: var(--vlt-text-4xl);
+            font-weight: var(--vlt-font-bold);
+            color: var(--vlt-purple-900);
+            line-height: var(--vlt-leading-tight);
+            letter-spacing: -0.02em;
+            margin-bottom: var(--vlt-space-3);
+        }
+        
+        .vlt-h2 {
+            font-size: var(--vlt-text-3xl);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-800);
+            line-height: var(--vlt-leading-tight);
+            margin-top: var(--vlt-space-12);
+            margin-bottom: var(--vlt-space-4);
+            padding-bottom: var(--vlt-space-2);
+            border-bottom: var(--vlt-border-width) solid var(--vlt-purple-100);
+        }
+        
+        .vlt-h3 {
+            font-size: var(--vlt-text-2xl);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-700);
+            margin-top: var(--vlt-space-8);
+            margin-bottom: var(--vlt-space-4);
+        }
+        
+        .vlt-h4 {
+            font-size: var(--vlt-text-lg);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-700);
+            margin-top: var(--vlt-space-6);
+            margin-bottom: var(--vlt-space-3);
+        }
+
+        .vlt-text-lead {
+            font-size: var(--vlt-text-xl);
+            font-weight: var(--vlt-font-normal);
+            color: var(--vlt-purple-700);
+            margin-bottom: var(--vlt-space-6);
+        }
+        
+        p, .vlt-p {
+            font-size: var(--vlt-text-base);
+            line-height: var(--vlt-leading-relaxed);
+            color: var(--vlt-gray-700);
+            margin-bottom: var(--vlt-space-4);
+        }
+
+        code, .vlt-code {
+            font-family: var(--vlt-font-mono);
+            font-size: 0.9em;
+            background-color: var(--vlt-purple-50);
+            color: var(--vlt-purple-700);
+            padding: var(--vlt-space-1) var(--vlt-space-2);
+            border-radius: var(--vlt-radius-sm);
+        }
+        
+        pre, .vlt-code-block {
+            font-family: var(--vlt-font-mono);
+            font-size: var(--vlt-text-sm);
+            background-color: var(--vlt-gray-900);
+            color: var(--vlt-gray-200);
+            padding: var(--vlt-space-4);
+            border-radius: var(--vlt-radius-lg);
+            overflow-x: auto;
+            margin-bottom: var(--vlt-space-4);
+        }
+
+        /* =========================================
+         * SIDEBAR
+         * ========================================= */
+        
+        .vlt-sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+            margin-bottom: var(--vlt-space-6);
+            text-decoration: none;
+        }
+        .vlt-sidebar-logo-icon {
+            width: var(--vlt-space-8);
+            height: var(--vlt-space-8);
+            background: var(--vlt-gradient-primary);
+            color: var(--vlt-white);
+            border-radius: var(--vlt-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: var(--vlt-font-bold);
+            font-size: var(--vlt-text-xl);
+        }
+        .vlt-sidebar-logo-text {
+            font-size: var(--vlt-text-xl);
+            font-weight: var(--vlt-font-bold);
+            color: var(--vlt-purple-900);
+        }
+        .vlt-sidebar-logo-tag {
+            font-size: var(--vlt-text-xs);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-pink-400);
+            background-color: var(--vlt-purple-50);
+            padding: 2px var(--vlt-space-2);
+            border-radius: var(--vlt-radius-sm);
+        }
+        
+        .vlt-sidebar-nav-heading {
+            font-size: var(--vlt-text-xs);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: var(--vlt-space-6);
+            margin-bottom: var(--vlt-space-3);
+        }
+        
+        .vlt-sidebar-nav-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--vlt-space-1);
+        }
+        
+        .vlt-sidebar-nav-link {
+            display: block;
+            padding: var(--vlt-space-2) var(--vlt-space-3);
+            border-radius: var(--vlt-radius-md);
+            font-size: var(--vlt-text-sm);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-gray-600);
+            text-decoration: none;
+            transition: var(--vlt-transition-fast);
+            cursor: pointer;
+        }
+        
+        .vlt-sidebar-nav-link:hover {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-sidebar-nav-link.is-active {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+            font-weight: var(--vlt-font-semibold);
+        }
+        
+        .vlt-sidebar-nav-link.is-disabled {
+            color: var(--vlt-gray-400);
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .vlt-sidebar-nav-link.is-disabled:hover {
+            background-color: transparent;
+        }
+
+        .vlt-component-preview {
+            background-color: var(--vlt-white);
+            border: var(--vlt-border-width) solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            padding: var(--vlt-space-6);
+            margin-top: var(--vlt-space-4);
+            margin-bottom: var(--vlt-space-4);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--vlt-space-4);
+        }
+        
+        /* =========================================
+         * PALETA DE COLORES
+         * ========================================= */
+         
+        .vlt-color-swatch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--vlt-space-2);
+            font-family: var(--vlt-font-mono);
+            font-size: var(--vlt-text-xs);
+            color: var(--vlt-gray-600);
+        }
+        .vlt-color-swatch-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--vlt-radius-full);
+            border: var(--vlt-border-width) solid rgba(0,0,0,0.05);
+        }
+        
+        /* =========================================
+         * TIPOGRAFÍA DEMO
+         * ========================================= */
+        
+        .vlt-type-demo {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--vlt-space-4);
+            padding: var(--vlt-space-3) 0;
+            border-bottom: var(--vlt-border-width) dashed var(--vlt-purple-100);
+        }
+        .vlt-type-demo-label {
+            font-family: var(--vlt-font-mono);
+            font-size: var(--vlt-text-xs);
+            color: var(--vlt-purple-500);
+            flex-shrink: 0;
+        }
+        .vlt-type-demo-example {
+            font-size: var(--vlt-text-base);
+            font-weight: var(--vlt-font-normal);
+            color: var(--vlt-purple-900);
+            text-align: right;
+        }
+
+        /* =========================================
+         * COMPONENTE: BOTONES
+         * ========================================= */
+        
+        .vlt-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--vlt-space-2);
+            font-family: var(--vlt-font-sans);
+            font-size: var(--vlt-text-base);
+            font-weight: var(--vlt-font-medium);
+            line-height: var(--vlt-leading-none);
+            padding: var(--vlt-space-3) var(--vlt-space-5);
+            border-radius: var(--vlt-radius-lg);
+            border: var(--vlt-border-width-2) solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--vlt-transition-base);
+        }
+        
+        .vlt-button .ph {
+            font-size: var(--vlt-text-lg);
+        }
+        
+        .vlt-button--primary {
+            background: var(--vlt-gradient-primary);
+            color: var(--vlt-white);
+            box-shadow: var(--vlt-shadow-sm);
+        }
+        .vlt-button--primary:hover {
+            box-shadow: var(--vlt-shadow-md);
+            transform: translateY(-2px);
+        }
+        .vlt-button--primary:active {
+            transform: translateY(0);
+        }
+        
+        .vlt-button--secondary {
+            background-color: var(--vlt-white);
+            border-color: var(--vlt-purple-200);
+            color: var(--vlt-purple-700);
+            box-shadow: var(--vlt-shadow-xs);
+        }
+        .vlt-button--secondary:hover {
+            border-color: var(--vlt-purple-300);
+            background-color: var(--vlt-purple-50);
+            box-shadow: var(--vlt-shadow-sm);
+        }
+        
+        .vlt-button--ghost {
+            background-color: transparent;
+            border-color: transparent;
+            color: var(--vlt-purple-600);
+        }
+        .vlt-button--ghost:hover {
+            background-color: var(--vlt-purple-100);
+        }
+        
+        .vlt-button--loading {
+            position: relative;
+            color: transparent !important;
+            cursor: wait;
+        }
+        
+        .vlt-button--loading::after {
+            content: '';
+            position: absolute;
+            width: var(--vlt-space-4);
+            height: var(--vlt-space-4);
+            top: calc(50% - var(--vlt-space-2));
+            left: calc(50% - var(--vlt-space-2));
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-top-color: var(--vlt-white);
+            animation: vlt-spin 0.6s linear infinite;
+        }
+        
+        .vlt-button--secondary.vlt-button--loading::after,
+        .vlt-button--ghost.vlt-button--loading::after {
+            border-color: rgba(0, 0, 0, 0.2);
+            border-top-color: var(--vlt-purple-600);
+        }
+
+        @keyframes vlt-spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .vlt-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .vlt-button:focus-visible {
+            outline: none;
+            box-shadow: var(--vlt-focus-ring);
+        }
+
+        /* =========================================
+         * COMPONENTE: ALERTAS
+         * ========================================= */
+        
+        .vlt-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--vlt-space-3);
+            padding: var(--vlt-space-4);
+            border-radius: var(--vlt-radius-lg);
+            border: var(--vlt-border-width) solid transparent;
+            font-size: var(--vlt-text-sm);
+        }
+        
+        .vlt-alert-icon {
+            font-size: var(--vlt-text-xl);
+            flex-shrink: 0;
+            margin-top: -2px;
+        }
+        
+        .vlt-alert-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--vlt-space-1);
+        }
+        
+        .vlt-alert-title {
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-gray-900);
+        }
+        
+        .vlt-alert-message {
+            color: var(--vlt-gray-700);
+        }
+        
+        .vlt-alert--success {
+            background-color: var(--vlt-success-light);
+            border-color: var(--vlt-success);
+        }
+        .vlt-alert--success .vlt-alert-icon {
+            color: var(--vlt-success-dark);
+        }
+        .vlt-alert--success .vlt-alert-title {
+            color: var(--vlt-success-dark);
+        }
+        
+        .vlt-alert--error {
+            background-color: var(--vlt-error-light);
+            border-color: var(--vlt-error);
+        }
+        .vlt-alert--error .vlt-alert-icon {
+            color: var(--vlt-error-dark);
+        }
+        .vlt-alert--error .vlt-alert-title {
+            color: var(--vlt-error-dark);
+        }
+        
+        .vlt-alert--warning {
+            background-color: var(--vlt-warning-light);
+            border-color: var(--vlt-warning);
+        }
+        .vlt-alert--warning .vlt-alert-icon {
+            color: var(--vlt-warning-dark);
+        }
+        .vlt-alert--warning .vlt-alert-title {
+            color: var(--vlt-warning-dark);
+        }
+
+        /* =========================================
+         * COMPONENTE: INPUTS
+         * ========================================= */
+         
+        .vlt-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--vlt-space-2);
+            margin-bottom: var(--vlt-space-4);
+            width: 100%;
+        }
+        
+        .vlt-label {
+            font-size: var(--vlt-text-sm);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-purple-800);
+        }
+        
+        .vlt-input {
+            width: 100%;
+            font-family: var(--vlt-font-sans);
+            font-size: var(--vlt-text-base);
+            padding: var(--vlt-space-3) var(--vlt-space-4);
+            border: var(--vlt-border-width-2) solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            background-color: var(--vlt-purple-50);
+            color: var(--vlt-purple-900);
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-input::placeholder {
+            color: var(--vlt-purple-400);
+        }
+        
+        .vlt-input:focus,
+        .vlt-input:focus-visible {
+            outline: none;
+            border-color: var(--vlt-purple-400);
+            background-color: var(--vlt-white);
+            box-shadow: var(--vlt-focus-ring);
+        }
+        
+        .vlt-input--error {
+            border-color: var(--vlt-error) !important;
+        }
+        .vlt-input--error:focus,
+        .vlt-input--error:focus-visible {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.4);
+        }
+        
+        .vlt-input-hint {
+            font-size: var(--vlt-text-xs);
+            color: var(--vlt-gray-500);
+        }
+        .vlt-input-hint--error {
+            color: var(--vlt-error-dark);
+        }
+        
+        /* =========================================
+         * COMPONENTE: CHECKBOX & RADIO
+         * ========================================= */
+        
+        .vlt-control-group {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+            cursor: pointer;
+            padding: var(--vlt-space-3);
+            border-radius: var(--vlt-radius-lg);
+            transition: var(--vlt-transition-fast);
+        }
+        .vlt-control-group:hover {
+            background-color: var(--vlt-purple-50);
+        }
+        
+        .vlt-control-input {
+            appearance: none;
+            width: var(--vlt-space-5);
+            height: var(--vlt-space-5);
+            border: var(--vlt-border-width-2) solid var(--vlt-purple-200);
+            background-color: var(--vlt-white);
+            transition: var(--vlt-transition-fast);
+            flex-shrink: 0;
+            display: grid;
+            place-content: center;
+        }
+        .vlt-control-input:focus-visible {
+            outline: none;
+            box-shadow: var(--vlt-focus-ring);
+        }
+        
+        .vlt-control-label {
+            font-size: var(--vlt-text-base);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-purple-800);
+            line-height: var(--vlt-leading-normal);
+        }
+        
+        /* Checkbox */
+        .vlt-checkbox .vlt-control-input {
+            border-radius: var(--vlt-radius-sm);
+        }
+        .vlt-checkbox .vlt-control-input::before {
+            content: '';
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            background-color: var(--vlt-white);
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .vlt-checkbox input[type="checkbox"]:checked {
+            background: var(--vlt-gradient-primary);
+            border-color: transparent;
+        }
+        .vlt-checkbox input[type="checkbox"]:checked::before {
+            transform: scale(1.2);
+        }
+        
+        /* Radio */
+        .vlt-radio .vlt-control-input {
+            border-radius: var(--vlt-radius-full);
+        }
+        .vlt-radio .vlt-control-input::before {
+            content: '';
+            width: 0.5em;
+            height: 0.5em;
+            border-radius: var(--vlt-radius-full);
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            background-color: var(--vlt-white);
+        }
+        .vlt-radio input[type="radio"]:checked {
+            background: var(--vlt-gradient-primary);
+            border-color: transparent;
+        }
+        .vlt-radio input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+        
+        /* =========================================
+         * COMPONENTE: TOGGLE SWITCH
+         * ========================================= */
+        
+        .vlt-toggle-label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+        }
+        
+        .vlt-toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background-color: var(--vlt-purple-200);
+            border-radius: var(--vlt-radius-full);
+            transition: var(--vlt-transition-fast);
+            flex-shrink: 0;
+        }
+        
+        .vlt-toggle-switch::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            height: 20px;
+            width: 20px;
+            background-color: var(--vlt-white);
+            border-radius: var(--vlt-radius-full);
+            box-shadow: var(--vlt-shadow-xs);
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-toggle-input:checked + .vlt-toggle-switch {
+            background: var(--vlt-gradient-primary);
+        }
+        
+        .vlt-toggle-input:checked + .vlt-toggle-switch::before {
+            transform: translateX(20px);
+        }
+        
+        .vlt-toggle-input:focus-visible + .vlt-toggle-switch {
+            box-shadow: var(--vlt-focus-ring);
+        }
+        
+        /* =========================================
+         * COMPONENTE: SELECT
+         * ========================================= */
+
+        .vlt-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        
+        .vlt-select {
+            appearance: none;
+            width: 100%;
+            font-family: var(--vlt-font-sans);
+            font-size: var(--vlt-text-base);
+            font-weight: var(--vlt-font-medium);
+            padding: var(--vlt-space-3) var(--vlt-space-4);
+            padding-right: var(--vlt-space-10);
+            border: var(--vlt-border-width-2) solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            background-color: var(--vlt-purple-50);
+            color: var(--vlt-purple-900);
+            transition: var(--vlt-transition-fast);
+            cursor: pointer;
+        }
+        
+        .vlt-select-icon {
+            position: absolute;
+            right: var(--vlt-space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: var(--vlt-text-lg);
+            color: var(--vlt-purple-500);
+            pointer-events: none;
+        }
+        
+        .vlt-select:focus,
+        .vlt-select:focus-visible {
+            outline: none;
+            border-color: var(--vlt-purple-400);
+            background-color: var(--vlt-white);
+            box-shadow: var(--vlt-focus-ring);
+        }
+        
+        .vlt-select:hover {
+            border-color: var(--vlt-purple-300);
+        }
+        
+        /* =========================================
+         * COMPONENTE: LAYOUT & GRID
+         * ========================================= */
+        
+        .vlt-container {
+            width: 100%;
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: var(--vlt-space-6);
+            padding-right: var(--vlt-space-6);
+        }
+        
+        @media (max-width: 768px) {
+            .vlt-container {
+                padding-left: var(--vlt-space-4);
+                padding-right: var(--vlt-space-4);
+            }
+        }
+        
+        .vlt-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: calc(-1 * var(--vlt-space-4));
+            margin-right: calc(-1 * var(--vlt-space-4));
+        }
+        
+        .vlt-col-1, .vlt-col-2, .vlt-col-3, .vlt-col-4, .vlt-col-5, .vlt-col-6,
+        .vlt-col-7, .vlt-col-8, .vlt-col-9, .vlt-col-10, .vlt-col-11, .vlt-col-12,
+        .vlt-col-md-1, .vlt-col-md-2, .vlt-col-md-3, .vlt-col-md-4, .vlt-col-md-5, .vlt-col-md-6,
+        .vlt-col-md-7, .vlt-col-md-8, .vlt-col-md-9, .vlt-col-md-10, .vlt-col-md-11, .vlt-col-md-12 {
+            width: 100%;
+            padding-left: var(--vlt-space-4);
+            padding-right: var(--vlt-space-4);
+            min-width: 0;
+        }
+        
+        @media (min-width: 768px) {
+            .vlt-col-md-1  { width: 8.3333%; }
+            .vlt-col-md-2  { width: 16.6667%; }
+            .vlt-col-md-3  { width: 25%; }
+            .vlt-col-md-4  { width: 33.3333%; }
+            .vlt-col-md-5  { width: 41.6667%; }
+            .vlt-col-md-6  { width: 50%; }
+            .vlt-col-md-7  { width: 58.3333%; }
+            .vlt-col-md-8  { width: 66.6667%; }
+            .vlt-col-md-9  { width: 75%; }
+            .vlt-col-md-10 { width: 83.3333%; }
+            .vlt-col-md-11 { width: 91.6667%; }
+            .vlt-col-md-12 { width: 100%; }
+        }
+        
+        .vlt-grid-demo-col {
+            background-color: var(--vlt-purple-100);
+            border: 1px dashed var(--vlt-purple-300);
+            border-radius: var(--vlt-radius-md);
+            padding: var(--vlt-space-3);
+            text-align: center;
+            color: var(--vlt-purple-700);
+            font-size: var(--vlt-text-sm);
+            margin-bottom: var(--vlt-space-4);
+        }
+        
+        /* =========================================
+         * COMPONENTE: AVATAR
+         * ========================================= */
+        
+        .vlt-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: var(--vlt-font-medium);
+            border-radius: var(--vlt-radius-full);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .vlt-avatar-initials {
+            background: var(--vlt-gradient-primary);
+            color: var(--vlt-white);
+        }
+        
+        .vlt-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .vlt-avatar--sm {
+            width: var(--vlt-space-8);
+            height: var(--vlt-space-8);
+            font-size: var(--vlt-text-xs);
+        }
+        .vlt-avatar--md {
+            width: var(--vlt-space-10);
+            height: var(--vlt-space-10);
+            font-size: var(--vlt-text-sm);
+        }
+        .vlt-avatar--lg {
+            width: var(--vlt-space-12);
+            height: var(--vlt-space-12);
+            font-size: var(--vlt-text-base);
+        }
+        .vlt-avatar--xl {
+            width: var(--vlt-space-16);
+            height: var(--vlt-space-16);
+            font-size: var(--vlt-text-lg);
+        }
+        
+        /* =========================================
+         * COMPONENTE: CARD
+         * ========================================= */
+        
+        .vlt-card {
+            background-color: var(--vlt-white);
+            border-radius: var(--vlt-radius-xl);
+            border: 1px solid var(--vlt-purple-100);
+            box-shadow: var(--vlt-shadow-sm);
+            overflow: hidden;
+            transition: var(--vlt-transition-base);
+            width: 100%;
+        }
+        
+        .vlt-card:hover {
+            box-shadow: var(--vlt-shadow-md);
+        }
+        
+        .vlt-card-header,
+        .vlt-card-body,
+        .vlt-card-footer {
+            padding: var(--vlt-space-5) var(--vlt-space-6);
+        }
+        
+        .vlt-card-header {
+            border-bottom: 1px solid var(--vlt-purple-100);
+        }
+        
+        .vlt-card-footer {
+            border-top: 1px solid var(--vlt-purple-100);
+            background-color: var(--vlt-gray-50);
+        }
+        
+        .vlt-card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .vlt-card-title {
+            font-size: var(--vlt-text-xl);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-800);
+            margin: 0;
+        }
+        
+        .vlt-card p:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* =========================================
+         * COMPONENTE: MODAL
+         * ========================================= */
+        
+        .vlt-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: var(--vlt-z-50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--vlt-space-4);
+            opacity: 0;
+            transition: opacity 150ms ease-out;
+            pointer-events: none;
+        }
+        
+        .vlt-modal-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .vlt-modal {
+            background-color: var(--vlt-white);
+            border-radius: var(--vlt-radius-xl);
+            box-shadow: var(--vlt-shadow-xl);
+            width: 100%;
+            max-width: 500px;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 200ms ease-out;
+        }
+        
+        .vlt-modal-overlay.is-open .vlt-modal {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .vlt-modal-header {
+            padding: var(--vlt-space-5) var(--vlt-space-6);
+            border-bottom: 1px solid var(--vlt-purple-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vlt-modal-title {
+            font-size: var(--vlt-text-xl);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-purple-800);
+        }
+        
+        .vlt-modal-close-btn {
+            background-color: transparent;
+            border: none;
+            color: var(--vlt-gray-500);
+            border-radius: var(--vlt-radius-full);
+            width: var(--vlt-space-8);
+            height: var(--vlt-space-8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--vlt-text-xl);
+            cursor: pointer;
+            transition: var(--vlt-transition-fast);
+        }
+        .vlt-modal-close-btn:hover {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-modal-body {
+            padding: var(--vlt-space-6);
+        }
+        
+        .vlt-modal-footer {
+            padding: var(--vlt-space-4) var(--vlt-space-6);
+            border-top: 1px solid var(--vlt-purple-100);
+            background-color: var(--vlt-gray-50);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--vlt-space-3);
+            border-radius: 0 0 var(--vlt-radius-xl) var(--vlt-radius-xl);
+        }
+
+        /* =========================================
+         * COMPONENTE: TOOLTIP
+         * ========================================= */
+        
+        [data-tooltip] {
+            position: relative;
+        }
+        
+        [data-tooltip]::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + var(--vlt-space-3));
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--vlt-gray-900);
+            color: var(--vlt-white);
+            font-family: var(--vlt-font-sans);
+            font-size: var(--vlt-text-xs);
+            font-weight: var(--vlt-font-medium);
+            padding: var(--vlt-space-2) var(--vlt-space-3);
+            border-radius: var(--vlt-radius-md);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--vlt-transition-fast);
+            z-index: var(--vlt-z-30);
+        }
+        
+        [data-tooltip]::after {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + var(--vlt-space-1));
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--vlt-gray-900);
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--vlt-transition-fast);
+            z-index: var(--vlt-z-30);
+        }
+        
+        [data-tooltip]:hover::before,
+        [data-tooltip]:hover::after,
+        [data-tooltip]:focus-visible::before,
+        [data-tooltip]:focus-visible::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+        
+        /* =========================================
+         * COMPONENTE: NAVBAR
+         * ========================================= */
+        
+        .vlt-header {
+            background-color: var(--vlt-white);
+            border-bottom: 1px solid var(--vlt-purple-100);
+            box-shadow: var(--vlt-shadow-sm);
+            padding: var(--vlt-space-4) var(--vlt-space-6);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            position: sticky;
+            top: 0;
+            z-index: var(--vlt-z-20);
+        }
+        
+        .vlt-header-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+            text-decoration: none;
+        }
+        
+        .vlt-header-logo-icon {
+            width: var(--vlt-space-8);
+            height: var(--vlt-space-8);
+            background: var(--vlt-gradient-primary);
+            color: var(--vlt-white);
+            border-radius: var(--vlt-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: var(--vlt-font-bold);
+            font-size: var(--vlt-text-xl);
+        }
+        
+        .vlt-header-logo-text {
+            font-size: var(--vlt-text-xl);
+            font-weight: var(--vlt-font-bold);
+            color: var(--vlt-purple-900);
+        }
+        
+        .vlt-header-nav {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-2);
+        }
+        
+        .vlt-header-nav-link {
+            font-size: var(--vlt-text-sm);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-gray-600);
+            text-decoration: none;
+            padding: var(--vlt-space-2) var(--vlt-space-3);
+            border-radius: var(--vlt-radius-md);
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-header-nav-link:hover {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-header-nav-link.is-active {
+            color: var(--vlt-purple-700);
+            font-weight: var(--vlt-font-semibold);
+        }
+        
+        .vlt-header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+        }
+
+        /* =========================================
+         * COMPONENTE: BOTTOM NAVIGATION
+         * ========================================= */
+        
+        .vlt-bottom-nav {
+            position: sticky;
+            bottom: var(--vlt-space-4);
+            left: 0;
+            right: 0;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--vlt-purple-100);
+            box-shadow: var(--vlt-shadow-lg);
+            border-radius: var(--vlt-radius-full);
+            display: flex;
+            justify-content: space-around;
+            align-items: stretch;
+            padding: var(--vlt-space-2);
+            z-index: var(--vlt-z-10);
+        }
+        
+        .vlt-bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--vlt-space-1);
+            flex: 1;
+            font-size: var(--vlt-text-xs);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-gray-500);
+            text-decoration: none;
+            padding: var(--vlt-space-2) 0;
+            border-radius: var(--vlt-radius-full);
+            transition: var(--vlt-transition-base);
+            cursor: pointer;
+        }
+        
+        .vlt-bottom-nav-item .ph {
+            font-size: var(--vlt-text-2xl);
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-bottom-nav-item:hover {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-bottom-nav-item.is-active {
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-bottom-nav-item.is-active .ph-fill {
+            display: block;
+        }
+        .vlt-bottom-nav-item.is-active .ph-regular {
+            display: none;
+        }
+        
+        .vlt-bottom-nav-item .ph-fill {
+            display: none;
+        }
+        .vlt-bottom-nav-item .ph-regular {
+            display: block;
+        }
+        
+        /* =========================================
+         * COMPONENTE: TABS
+         * ========================================= */
+        
+        .vlt-tabs {
+            width: 100%;
+        }
+        
+        .vlt-tabs-list {
+            display: flex;
+            gap: var(--vlt-space-2);
+            border-bottom: 2px solid var(--vlt-purple-100);
+            margin-bottom: var(--vlt-space-6);
+        }
+        
+        .vlt-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--vlt-space-2);
+            padding: var(--vlt-space-3) var(--vlt-space-4);
+            font-size: var(--vlt-text-sm);
+            font-weight: var(--vlt-font-medium);
+            color: var(--vlt-gray-600);
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            transition: var(--vlt-transition-fast);
+            position: relative;
+        }
+        
+        .vlt-tab:hover {
+            color: var(--vlt-purple-700);
+            background-color: var(--vlt-purple-50);
+        }
+        
+        .vlt-tab.is-active {
+            color: var(--vlt-purple-700);
+            border-bottom-color: var(--vlt-purple-500);
+        }
+        
+        .vlt-tab:disabled {
+            color: var(--vlt-gray-400);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .vlt-tab:focus-visible {
+            outline: none;
+            box-shadow: var(--vlt-focus-ring);
+            border-radius: var(--vlt-radius-md);
+        }
+        
+        /* Tabs Pills Variant */
+        .vlt-tabs-list--pills {
+            border-bottom: none;
+            background-color: var(--vlt-purple-50);
+            padding: var(--vlt-space-2);
+            border-radius: var(--vlt-radius-lg);
+            width: fit-content;
+        }
+        
+        .vlt-tabs-list--pills .vlt-tab {
+            border-bottom: none;
+            margin-bottom: 0;
+            border-radius: var(--vlt-radius-md);
+        }
+        
+        .vlt-tabs-list--pills .vlt-tab.is-active {
+            background-color: var(--vlt-white);
+            color: var(--vlt-purple-700);
+            box-shadow: var(--vlt-shadow-sm);
+        }
+        
+        /* Tabs Cards Variant */
+        .vlt-tabs-list--cards {
+            border-bottom: none;
+            gap: var(--vlt-space-4);
+            margin-bottom: var(--vlt-space-4);
+        }
+        
+        .vlt-tabs-list--cards .vlt-tab {
+            border: 2px solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            padding: var(--vlt-space-4);
+            margin-bottom: 0;
+            background-color: var(--vlt-white);
+        }
+        
+        .vlt-tabs-list--cards .vlt-tab.is-active {
+            border-color: var(--vlt-purple-500);
+            background-color: var(--vlt-purple-50);
+        }
+        
+        .vlt-tab-panel {
+            display: none;
+        }
+        
+        .vlt-tab-panel.is-active {
+            display: block;
+            animation: vlt-fade-in 0.3s ease-out;
+        }
+        
+        @keyframes vlt-fade-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* =========================================
+         * COMPONENTE: BADGE
+         * ========================================= */
+        
+        .vlt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--vlt-space-1);
+            padding: var(--vlt-space-1) var(--vlt-space-3);
+            font-size: var(--vlt-text-xs);
+            font-weight: var(--vlt-font-semibold);
+            line-height: 1;
+            border-radius: var(--vlt-radius-full);
+            white-space: nowrap;
+        }
+        
+        .vlt-badge--primary {
+            background-color: var(--vlt-purple-100);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-badge--success {
+            background-color: var(--vlt-success-light);
+            color: var(--vlt-success-dark);
+        }
+        
+        .vlt-badge--error {
+            background-color: var(--vlt-error-light);
+            color: var(--vlt-error-dark);
+        }
+        
+        .vlt-badge--warning {
+            background-color: var(--vlt-warning-light);
+            color: var(--vlt-warning-dark);
+        }
+        
+        .vlt-badge--gray {
+            background-color: var(--vlt-gray-100);
+            color: var(--vlt-gray-700);
+        }
+        
+        .vlt-badge--dot {
+            padding-left: var(--vlt-space-2);
+        }
+        
+        .vlt-badge--dot::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: var(--vlt-radius-full);
+            background-color: currentColor;
+        }
+        
+        /* =========================================
+         * COMPONENTE: TOAST/NOTIFICATION
+         * ========================================= */
+        
+        .vlt-toast-container {
+            position: fixed;
+            top: var(--vlt-space-4);
+            right: var(--vlt-space-4);
+            z-index: var(--vlt-z-50);
+            display: flex;
+            flex-direction: column;
+            gap: var(--vlt-space-3);
+            pointer-events: none;
+        }
+        
+        .vlt-toast {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--vlt-space-3);
+            min-width: 300px;
+            max-width: 400px;
+            padding: var(--vlt-space-4);
+            background-color: var(--vlt-white);
+            border: 1px solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            box-shadow: var(--vlt-shadow-xl);
+            pointer-events: auto;
+            animation: vlt-slide-in-right 0.3s ease-out;
+        }
+        
+        @keyframes vlt-slide-in-right {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .vlt-toast.is-exiting {
+            animation: vlt-slide-out-right 0.3s ease-out forwards;
+        }
+        
+        @keyframes vlt-slide-out-right {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        .vlt-toast-icon {
+            flex-shrink: 0;
+            font-size: var(--vlt-text-xl);
+        }
+        
+        .vlt-toast-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--vlt-space-1);
+        }
+        
+        .vlt-toast-title {
+            font-size: var(--vlt-text-sm);
+            font-weight: var(--vlt-font-semibold);
+            color: var(--vlt-gray-900);
+        }
+        
+        .vlt-toast-message {
+            font-size: var(--vlt-text-sm);
+            color: var(--vlt-gray-600);
+        }
+        
+        .vlt-toast-close {
+            flex-shrink: 0;
+            background: transparent;
+            border: none;
+            color: var(--vlt-gray-400);
+            cursor: pointer;
+            padding: 0;
+            width: var(--vlt-space-5);
+            height: var(--vlt-space-5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--vlt-radius-sm);
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-toast-close:hover {
+            background-color: var(--vlt-gray-100);
+            color: var(--vlt-gray-700);
+        }
+        
+        .vlt-toast--success .vlt-toast-icon {
+            color: var(--vlt-success-dark);
+        }
+        
+        .vlt-toast--error .vlt-toast-icon {
+            color: var(--vlt-error-dark);
+        }
+        
+        .vlt-toast--warning .vlt-toast-icon {
+            color: var(--vlt-warning-dark);
+        }
+        
+        /* =========================================
+         * COMPONENTE: PROGRESS BAR
+         * ========================================= */
+        
+        .vlt-progress {
+            width: 100%;
+            height: 8px;
+            background-color: var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-full);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .vlt-progress-bar {
+            height: 100%;
+            background: var(--vlt-gradient-primary);
+            border-radius: var(--vlt-radius-full);
+            transition: width 0.3s ease-out;
+        }
+        
+        .vlt-progress--sm {
+            height: 4px;
+        }
+        
+        .vlt-progress--lg {
+            height: 12px;
+        }
+        
+        .vlt-progress--indeterminate .vlt-progress-bar {
+            width: 40%;
+            animation: vlt-progress-indeterminate 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes vlt-progress-indeterminate {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(300%);
+            }
+        }
+        
+        /* =========================================
+         * COMPONENTE: BREADCRUMBS
+         * ========================================= */
+        
+        .vlt-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-2);
+            flex-wrap: wrap;
+        }
+        
+        .vlt-breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-2);
+            font-size: var(--vlt-text-sm);
+        }
+        
+        .vlt-breadcrumb-link {
+            color: var(--vlt-purple-600);
+            text-decoration: none;
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-breadcrumb-link:hover {
+            color: var(--vlt-purple-700);
+            text-decoration: underline;
+        }
+        
+        .vlt-breadcrumb-separator {
+            color: var(--vlt-gray-400);
+            user-select: none;
+        }
+        
+        .vlt-breadcrumb-current {
+            color: var(--vlt-gray-700);
+            font-weight: var(--vlt-font-medium);
+        }
+        
+        /* =========================================
+         * COMPONENTE: DROPDOWN MENU
+         * ========================================= */
+        
+        .vlt-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .vlt-dropdown-menu {
+            position: absolute;
+            top: calc(100% + var(--vlt-space-2));
+            right: 0;
+            min-width: 200px;
+            background-color: var(--vlt-white);
+            border: 1px solid var(--vlt-purple-100);
+            border-radius: var(--vlt-radius-lg);
+            box-shadow: var(--vlt-shadow-lg);
+            padding: var(--vlt-space-2);
+            z-index: var(--vlt-z-30);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease-out;
+            pointer-events: none;
+        }
+        
+        .vlt-dropdown-menu.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        
+        .vlt-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: var(--vlt-space-3);
+            width: 100%;
+            padding: var(--vlt-space-3);
+            font-size: var(--vlt-text-sm);
+            color: var(--vlt-gray-700);
+            background: transparent;
+            border: none;
+            border-radius: var(--vlt-radius-md);
+            cursor: pointer;
+            text-align: left;
+            transition: var(--vlt-transition-fast);
+        }
+        
+        .vlt-dropdown-item:hover {
+            background-color: var(--vlt-purple-50);
+            color: var(--vlt-purple-700);
+        }
+        
+        .vlt-dropdown-item .ph {
+            font-size: var(--vlt-text-lg);
+        }
+        
+        .vlt-dropdown-divider {
+            height: 1px;
+            background-color: var(--vlt-purple-100);
+            margin: var(--vlt-space-2) 0;
+        }
+        
+        .vlt-dropdown-item--danger {
+            color: var(--vlt-error);
+        }
+        
+        .vlt-dropdown-item--danger:hover {
+            background-color: var(--vlt-error-light);
+            color: var(--vlt-error-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vlt-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="vlt-sidebar">
+            <a href="#top" class="vlt-sidebar-logo">
+                <span class="vlt-sidebar-logo-icon">B</span>
+                <span class="vlt-sidebar-logo-text">DS</span>
+                <span class="vlt-sidebar-logo-tag">Experiment 1</span>
+            </a>
+            
+            <nav>
+                <h3 class="vlt-sidebar-nav-heading">Fundamentos</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#fund-colores" class="vlt-sidebar-nav-link">Colores</a></li>
+                    <li><a href="#fund-tipografia" class="vlt-sidebar-nav-link">Tipografía</a></li>
+                    <li><a href="#fund-iconos" class="vlt-sidebar-nav-link">Iconos</a></li>
+                    <li><a href="#fund-layout" class="vlt-sidebar-nav-link">Layout & Grid</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Base</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#comp-botones" class="vlt-sidebar-nav-link">Botones</a></li>
+                    <li><a href="#comp-alertas" class="vlt-sidebar-nav-link">Alertas</a></li>
+                    <li><a href="#comp-avatar" class="vlt-sidebar-nav-link">Avatar</a></li>
+                    <li><a href="#comp-card" class="vlt-sidebar-nav-link">Card</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Formularios</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#form-inputs" class="vlt-sidebar-nav-link">Inputs</a></li>
+                    <li><a href="#form-checkbox" class="vlt-sidebar-nav-link">Checkbox</a></li>
+                    <li><a href="#form-radio" class="vlt-sidebar-nav-link">Radio Button</a></li>
+                    <li><a href="#form-toggle" class="vlt-sidebar-nav-link">Toggle Switch</a></li>
+                    <li><a href="#form-select" class="vlt-sidebar-nav-link">Select</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Overlay</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#overlay-modal" class="vlt-sidebar-nav-link">Modal</a></li>
+                    <li><a href="#overlay-tooltip" class="vlt-sidebar-nav-link">Tooltip</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Navegación</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#nav-navbar" class="vlt-sidebar-nav-link">Navbar (Header)</a></li>
+                    <li><a href="#nav-bottomnav" class="vlt-sidebar-nav-link">Bottom Navigation</a></li>
+                    <li><a href="#nav-tabs" class="vlt-sidebar-nav-link">Tabs</a></li>
+                    <li><a href="#nav-breadcrumb" class="vlt-sidebar-nav-link">Breadcrumbs</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Feedback</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#feedback-badge" class="vlt-sidebar-nav-link">Badge</a></li>
+                    <li><a href="#feedback-toast" class="vlt-sidebar-nav-link">Toast</a></li>
+                    <li><a href="#feedback-progress" class="vlt-sidebar-nav-link">Progress Bar</a></li>
+                </ul>
+                
+                <h3 class="vlt-sidebar-nav-heading">Componentes: Menús</h3>
+                <ul class="vlt-sidebar-nav-list">
+                    <li><a href="#menu-dropdown" class="vlt-sidebar-nav-link">Dropdown</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="vlt-main-content" id="top">
+            
+            <header>
+                <h1 class="vlt-h1">Violetta V2.0 - Experimental - Design System "B"</h1>
+                <p class="vlt-text-lead">Documentación del "Experimento 1". Un sistema de diseño sobrio, funcional y empático, basado en Manrope y una paleta de morados.</p>
+            </header>
+            
+            <!-- COLORES -->
+            <section id="fund-colores">
+                <h2 class="vlt-h2">Fundamentos: Colores</h2>
+                <p>La paleta se centra en el púrpura (<code>vlt-purple</code>) como color principal, con acentos en rosa (<code>vlt-pink</code>) y una gama completa de neutrales (<code>vlt-gray</code>).</p>
+                
+                <h3 class="vlt-h3">Paleta Principal: Púrpura</h3>
+                <div class="vlt-component-preview">
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-50);"></div>
+                        <span>50</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-100);"></div>
+                        <span>100</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-200);"></div>
+                        <span>200</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-300);"></div>
+                        <span>300</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-400);"></div>
+                        <span>400</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-500);"></div>
+                        <span>500</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-600);"></div>
+                        <span>600</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-700);"></div>
+                        <span>700</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-800);"></div>
+                        <span>800</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-purple-900);"></div>
+                        <span>900</span>
+                    </div>
+                </div>
+                
+                <h3 class="vlt-h3">Paleta Semántica</h3>
+                <div class="vlt-component-preview">
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-success);"></div>
+                        <span>Success</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-error);"></div>
+                        <span>Error</span>
+                    </div>
+                    <div class="vlt-color-swatch">
+                        <div class="vlt-color-swatch-circle" style="background-color: var(--vlt-warning);"></div>
+                        <span>Warning</span>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- TIPOGRAFÍA -->
+            <section id="fund-tipografia">
+                <h2 class="vlt-h2">Fundamentos: Tipografía</h2>
+                <p>La fuente principal para la UI es <code>Manrope</code>, una sans-serif moderna y legible. Para código, se utiliza <code>Roboto Mono</code>.</p>
+                
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">4xl (36px) Bold</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-4xl); font-weight: var(--vlt-font-bold);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">3xl (30px) SemiBold</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-3xl); font-weight: var(--vlt-font-semibold);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">2xl (24px) SemiBold</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-2xl); font-weight: var(--vlt-font-semibold);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">xl (20px) Medium</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-xl); font-weight: var(--vlt-font-medium);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">lg (18px) Normal</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-lg); font-weight: var(--vlt-font-normal);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">base (16px) Normal</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-base); font-weight: var(--vlt-font-normal);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">sm (14px) Medium</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-sm); font-weight: var(--vlt-font-medium);">Aa Bb Cc</span>
+                </div>
+                <div class="vlt-type-demo">
+                    <span class="vlt-type-demo-label">xs (12px) Normal</span>
+                    <span class="vlt-type-demo-example" style="font-size: var(--vlt-text-xs); font-weight: var(--vlt-font-normal);">Aa Bb Cc</span>
+                </div>
+            </section>
+            
+            <!-- ICONOS -->
+            <section id="fund-iconos">
+                <h2 class="vlt-h2">Fundamentos: Iconos</h2>
+                <p>Utilizamos <strong>Phosphor Icons</strong>, una librería flexible que permite estilos <code>regular</code> y <code>fill</code>. Incluimos algunos ejemplos.</p>
+                <div class="vlt-component-preview" style="font-size: var(--vlt-text-3xl); color: var(--vlt-purple-500);">
+                    <i class="ph-regular ph-heart"></i>
+                    <i class="ph-fill ph-heart"></i>
+                    <i class="ph-regular ph-chat-circle-dots"></i>
+                    <i class="ph-fill ph-chat-circle-dots"></i>
+                    <i class="ph-regular ph-user-circle"></i>
+                    <i class="ph-fill ph-user-circle"></i>
+                    <i class="ph-regular ph-gear"></i>
+                    <i class="ph-fill ph-gear"></i>
+                    <i class="ph-regular ph-bell"></i>
+                    <i class="ph-fill ph-bell"></i>
+                </div>
+            </section>
+
+            <!-- LAYOUT -->
+            <section id="fund-layout">
+                <h2 class="vlt-h2">Fundamentos: Layout & Grid</h2>
+                <p>El sistema se basa en un <code>.vlt-container</code> para centrar el contenido y un grid de 12 columnas <code>.vlt-row</code> y <code>.vlt-col-md-*</code>.</p>
+                
+                <h3 class="vlt-h3">Ejemplo de Grid</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch; background-color: var(--vlt-gray-50);">
+                    <div class="vlt-row">
+                        <div class="vlt-col-md-12"><div class="vlt-grid-demo-col">.vlt-col-md-12</div></div>
+                    </div>
+                    <div class="vlt-row">
+                        <div class="vlt-col-md-6"><div class="vlt-grid-demo-col">.vlt-col-md-6</div></div>
+                        <div class="vlt-col-md-6"><div class="vlt-grid-demo-col">.vlt-col-md-6</div></div>
+                    </div>
+                    <div class="vlt-row">
+                        <div class="vlt-col-md-4"><div class="vlt-grid-demo-col">.vlt-col-md-4</div></div>
+                        <div class="vlt-col-md-4"><div class="vlt-grid-demo-col">.vlt-col-md-4</div></div>
+                        <div class="vlt-col-md-4"><div class="vlt-grid-demo-col">.vlt-col-md-4</div></div>
+                    </div>
+                    <div class="vlt-row">
+                        <div class="vlt-col-md-3"><div class="vlt-grid-demo-col">.vlt-col-md-3</div></div>
+                        <div class="vlt-col-md-9"><div class="vlt-grid-demo-col">.vlt-col-md-9</div></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- BOTONES -->
+            <section id="comp-botones">
+                <h2 class="vlt-h2">Componente: Botones</h2>
+                <p>Los botones son el principal medio de interacción. Incluyen variantes, estado de carga y accesibilidad.</p>
+                
+                <h3 class="vlt-h3">Variantes de Botón</h3>
+                <div class="vlt-component-preview">
+                    <button class="vlt-button vlt-button--primary">
+                        <i class="ph-regular ph-rocket-launch"></i>
+                        <span>Botón Primario</span>
+                    </button>
+                    <button class="vlt-button vlt-button--secondary">
+                        <i class="ph-regular ph-atom"></i>
+                        <span>Botón Secundario</span>
+                    </button>
+                    <button class="vlt-button vlt-button--ghost">
+                        <span>Botón Ghost</span>
+                    </button>
+                </div>
+                
+                <h3 class="vlt-h3">Estados</h3>
+                <div class="vlt-component-preview">
+                    <button class="vlt-button vlt-button--primary vlt-button--loading">
+                        <span>Cargando</span>
+                    </button>
+                    <button class="vlt-button vlt-button--secondary" disabled>
+                        <span>Deshabilitado</span>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- ALERTAS -->
+            <section id="comp-alertas">
+                <h2 class="vlt-h2">Componente: Alertas</h2>
+                <p>Las alertas comunican estados importantes del sistema de forma no intrusiva.</p>
+                
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch;">
+                    <div class="vlt-alert vlt-alert--success">
+                        <i class="vlt-alert-icon ph-fill ph-check-circle"></i>
+                        <div class="vlt-alert-content">
+                            <span class="vlt-alert-title">Éxito</span>
+                            <span class="vlt-alert-message">Tu perfil se ha actualizado correctamente.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="vlt-alert vlt-alert--error">
+                        <i class="vlt-alert-icon ph-fill ph-x-circle"></i>
+                        <div class="vlt-alert-content">
+                            <span class="vlt-alert-title">Error de Conexión</span>
+                            <span class="vlt-alert-message">No pudimos guardar tus cambios. Revisa tu conexión.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="vlt-alert vlt-alert--warning">
+                        <i class="vlt-alert-icon ph-fill ph-warning-circle"></i>
+                        <div class="vlt-alert-content">
+                            <span class="vlt-alert-title">Advertencia</span>
+                            <span class="vlt-alert-message">Tu sesión está a punto de expirar.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- AVATAR -->
+            <section id="comp-avatar">
+                <h2 class="vlt-h2">Componente: Avatar</h2>
+                <p>Se utiliza para representar a un usuario, ya sea con iniciales o una imagen.</p>
+                <h3 class="vlt-h3">Iniciales</h3>
+                <div class="vlt-component-preview">
+                    <span class="vlt-avatar vlt-avatar--sm vlt-avatar-initials">JP</span>
+                    <span class="vlt-avatar vlt-avatar--md vlt-avatar-initials">JP</span>
+                    <span class="vlt-avatar vlt-avatar--lg vlt-avatar-initials">JP</span>
+                    <span class="vlt-avatar vlt-avatar--xl vlt-avatar-initials">JP</span>
+                </div>
+                
+                <h3 class="vlt-h3">Imagen</h3>
+                <div class="vlt-component-preview">
+                    <span class="vlt-avatar vlt-avatar--sm">
+                        <img src="https://placehold.co/64x64/d8b4fe/581c87?text=V" alt="Avatar" class="vlt-avatar-img">
+                    </span>
+                    <span class="vlt-avatar vlt-avatar--md">
+                        <img src="https://placehold.co/64x64/d8b4fe/581c87?text=V" alt="Avatar" class="vlt-avatar-img">
+                    </span>
+                    <span class="vlt-avatar vlt-avatar--lg">
+                        <img src="https://placehold.co/64x64/d8b4fe/581c87?text=V" alt="Avatar" class="vlt-avatar-img">
+                    </span>
+                    <span class="vlt-avatar vlt-avatar--xl">
+                        <img src="https://placehold.co/64x64/d8b4fe/581c87?text=V" alt="Avatar" class="vlt-avatar-img">
+                    </span>
+                </div>
+            </section>
+
+            <!-- CARD -->
+            <section id="comp-card">
+                <h2 class="vlt-h2">Componente: Card</h2>
+                <p>Las tarjetas agrupan contenido relacionado en un contenedor claro y definido.</p>
+                <div class="vlt-component-preview" style="background-color: var(--vlt-gray-50); align-items: flex-start;">
+                    <div class="vlt-card" style="max-width: 350px;">
+                        <div class="vlt-card-body">
+                            <h4 class="vlt-card-title">Card Básica</h4>
+                            <p>Este es el cuerpo de la tarjeta. Contiene la información principal.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="vlt-card" style="max-width: 350px;">
+                        <img src="https://placehold.co/400x200/f3e8ff/6b21a8?text=Imagen" alt="Placeholder" class="vlt-card-image">
+                        <div class="vlt-card-header">
+                            <h4 class="vlt-card-title">Card con Imagen</h4>
+                        </div>
+                        <div class="vlt-card-body">
+                            <p>Un card puede tener cabecera, imagen, cuerpo y pie de página.</p>
+                        </div>
+                        <div class="vlt-card-footer">
+                            <button class="vlt-button vlt-button--ghost">Ver más</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INPUTS -->
+            <section id="form-inputs">
+                <h2 class="vlt-h2">Formularios: Inputs</h2>
+                <p>Inputs de texto estándar, incluyendo estados de error y ayuda.</p>
+                
+                <h3 class="vlt-h3">Estados de Input</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch; max-width: 400px;">
+                    <div class="vlt-form-group">
+                        <label for="input-1" class="vlt-label">Nombre</label>
+                        <input type="text" id="input-1" class="vlt-input" placeholder="Escribe tu nombre">
+                        <span class="vlt-input-hint">Este es un texto de ayuda.</span>
+                    </div>
+                    
+                    <div class="vlt-form-group">
+                        <label for="input-2" class="vlt-label">Email (con error)</label>
+                        <input type="email" id="input-2" class="vlt-input vlt-input--error" placeholder="tu@correo.com" value="correo-invalido">
+                        <span class="vlt-input-hint vlt-input-hint--error">El correo electrónico no es válido.</span>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- CHECKBOX -->
+            <section id="form-checkbox">
+                <h2 class="vlt-h2">Formularios: Checkbox</h2>
+                <p>Para selecciones múltiples.</p>
+                
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: flex-start; gap: var(--vlt-space-1);">
+                    <label class="vlt-control-group vlt-checkbox">
+                        <input type="checkbox" class="vlt-control-input vlt-sr-only">
+                        <span class="vlt-control-label">Opción 1</span>
+                    </label>
+                    <label class="vlt-control-group vlt-checkbox">
+                        <input type="checkbox" class="vlt-control-input vlt-sr-only" checked>
+                        <span class="vlt-control-label">Opción 2 (Seleccionada)</span>
+                    </label>
+                </div>
+            </section>
+            
+            <!-- RADIO -->
+            <section id="form-radio">
+                <h2 class="vlt-h2">Formularios: Radio Button</h2>
+                <p>Para seleccionar una única opción de una lista.</p>
+                
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: flex-start; gap: var(--vlt-space-1);">
+                    <label class="vlt-control-group vlt-radio">
+                        <input type="radio" name="radio-demo" class="vlt-control-input vlt-sr-only">
+                        <span class="vlt-control-label">Opción A</span>
+                    </label>
+                    <label class="vlt-control-group vlt-radio">
+                        <input type="radio" name="radio-demo" class="vlt-control-input vlt-sr-only" checked>
+                        <span class="vlt-control-label">Opción B (Seleccionada)</span>
+                    </label>
+                </div>
+            </section>
+            
+            <!-- TOGGLE -->
+            <section id="form-toggle">
+                <h2 class="vlt-h2">Formularios: Toggle Switch</h2>
+                <p>Para activar o desactivar una configuración (On/Off).</p>
+                
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: flex-start;">
+                    <label class="vlt-toggle-label">
+                        <input type="checkbox" role="switch" class="vlt-toggle-input vlt-sr-only">
+                        <span class="vlt-toggle-switch"></span>
+                        <span class="vlt-control-label">Modo Oscuro (Off)</span>
+                    </label>
+                    <label class="vlt-toggle-label">
+                        <input type="checkbox" role="switch" class="vlt-toggle-input vlt-sr-only" checked>
+                        <span class="vlt-toggle-switch"></span>
+                        <span class="vlt-control-label">Notificaciones (On)</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- SELECT -->
+            <section id="form-select">
+                <h2 class="vlt-h2">Formularios: Select</h2>
+                <p>Para seleccionar una opción de una lista desplegable (estilizado nativo).</p>
+                
+                <div class="vlt-component-preview" style="max-width: 400px;">
+                    <div class="vlt-form-group">
+                        <label for="select-1" class="vlt-label">Elige una opción</label>
+                        <div class="vlt-select-wrapper">
+                            <select id="select-1" class="vlt-select">
+                                <option value="1">Opción 1</option>
+                                <option value="2">Opción 2</option>
+                                <option value="3">Opción 3</option>
+                            </select>
+                            <i class="vlt-select-icon ph-regular ph-caret-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- MODAL -->
+            <section id="overlay-modal">
+                <h2 class="vlt-h2">Overlay: Modal</h2>
+                <p>Ventana emergente que bloquea la interacción con el resto de la página. Haz clic para probar.</p>
+                
+                <div class="vlt-component-preview">
+                    <button class="vlt-button vlt-button--primary" onclick="openModal()">
+                        Abrir Modal
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TOOLTIP -->
+            <section id="overlay-tooltip">
+                <h2 class="vlt-h2">Overlay: Tooltip</h2>
+                <p>Para información breve y contextual al pasar el cursor.</p>
+                
+                <div class="vlt-component-preview" style="gap: var(--vlt-space-8);">
+                    <span data-tooltip="Información adicional aquí" tabindex="0">
+                        Pasa el cursor sobre mí
+                    </span>
+                    
+                    <button class="vlt-button vlt-button--secondary" data-tooltip="Guardar cambios">
+                        <i class="ph-regular ph-floppy-disk"></i>
+                        <span>Guardar</span>
+                    </button>
+                    
+                    <span class="vlt-avatar vlt-avatar--md vlt-avatar-initials" data-tooltip="Jorge Pérez" tabindex="0">
+                        JP
+                    </span>
+                </div>
+            </section>
+            
+            <!-- NAVBAR -->
+            <section id="nav-navbar">
+                <h2 class="vlt-h2">Navegación: Navbar (Header)</h2>
+                <p>La barra de navegación principal, fija en la parte superior.</p>
+                
+                <h3 class="vlt-h3">Demo</h3>
+                <div class="vlt-component-preview" style="padding: 0; flex-direction: column; align-items: stretch;">
+                    <header class="vlt-header" style="position: static;">
+                        <a href="#" class="vlt-header-logo">
+                            <span class="vlt-header-logo-icon">B</span>
+                            <span class="vlt-header-logo-text">App</span>
+                        </a>
+                        <nav class="vlt-header-nav">
+                            <a href="#" class="vlt-header-nav-link is-active">Inicio</a>
+                            <a href="#" class="vlt-header-nav-link">Perfil</a>
+                            <a href="#" class="vlt-header-nav-link">Ajustes</a>
+                        </nav>
+                        <div class="vlt-header-actions">
+                            <button class="vlt-button vlt-button--primary">
+                                <i class="ph-regular ph-plus"></i>
+                                <span>Nuevo</span>
+                            </button>
+                        </div>
+                    </header>
+                </div>
+            </section>
+
+            <!-- BOTTOM NAV -->
+            <section id="nav-bottomnav">
+                <h2 class="vlt-h2">Navegación: Bottom Navigation</h2>
+                <p>Navegación principal para dispositivos móviles, fija en la parte inferior.</p>
+                
+                <h3 class="vlt-h3">Demo Interactiva</h3>
+                <div class="vlt-component-preview" style="background-color: var(--vlt-gray-50); justify-content: center; padding-top: var(--vlt-space-8); padding-bottom: var(--vlt-space-8);">
+                    <nav class="vlt-bottom-nav" id="bottom-nav-demo">
+                        <a href="#nav-bottomnav" class="vlt-bottom-nav-item is-active" data-nav-item>
+                            <i class="ph-regular ph-house"></i>
+                            <i class="ph-fill ph-house"></i>
+                            <span>Inicio</span>
+                        </a>
+                        <a href="#nav-bottomnav" class="vlt-bottom-nav-item" data-nav-item>
+                            <i class="ph-regular ph-chat-circle-dots"></i>
+                            <i class="ph-fill ph-chat-circle-dots"></i>
+                            <span>Chat</span>
+                        </a>
+                        <a href="#nav-bottomnav" class="vlt-bottom-nav-item" data-nav-item>
+                            <i class="ph-regular ph-user-circle"></i>
+                            <i class="ph-fill ph-user-circle"></i>
+                            <span>Perfil</span>
+                        </a>
+                        <a href="#nav-bottomnav" class="vlt-bottom-nav-item" data-nav-item>
+                            <i class="ph-regular ph-gear"></i>
+                            <i class="ph-fill ph-gear"></i>
+                            <span>Ajustes</span>
+                        </a>
+                    </nav>
+                </div>
+            </section>
+            
+            <!-- TABS -->
+            <section id="nav-tabs">
+                <h2 class="vlt-h2">Navegación: Tabs</h2>
+                <p>Pestañas para organizar contenido relacionado en vistas alternativas.</p>
+                
+                <h3 class="vlt-h3">Estilo Underline (Predeterminado)</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch;">
+                    <div class="vlt-tabs" id="tabs-demo-1">
+                        <div class="vlt-tabs-list" role="tablist">
+                            <button class="vlt-tab is-active" data-tab="tab1-1">
+                                <i class="ph-regular ph-house"></i>
+                                <span>Información</span>
+                            </button>
+                            <button class="vlt-tab" data-tab="tab1-2">
+                                <i class="ph-regular ph-user"></i>
+                                <span>Perfil</span>
+                            </button>
+                            <button class="vlt-tab" data-tab="tab1-3">
+                                <i class="ph-regular ph-gear"></i>
+                                <span>Configuración</span>
+                            </button>
+                            <button class="vlt-tab" data-tab="tab1-4" disabled>
+                                <i class="ph-regular ph-lock"></i>
+                                <span>Bloqueado</span>
+                            </button>
+                        </div>
+                        <div class="vlt-tab-panel is-active" data-panel="tab1-1">
+                            <p>Contenido de la pestaña Información. Aquí puedes mostrar detalles generales.</p>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab1-2">
+                            <p>Contenido de la pestaña Perfil. Muestra información del usuario.</p>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab1-3">
+                            <p>Contenido de Configuración. Opciones y ajustes del sistema.</p>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab1-4">
+                            <p>Este contenido está bloqueado.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="vlt-h3">Estilo Pills</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch;">
+                    <div class="vlt-tabs" id="tabs-demo-2">
+                        <div class="vlt-tabs-list vlt-tabs-list--pills" role="tablist">
+                            <button class="vlt-tab is-active" data-tab="tab2-1">Todos</button>
+                            <button class="vlt-tab" data-tab="tab2-2">Activos</button>
+                            <button class="vlt-tab" data-tab="tab2-3">Completados</button>
+                        </div>
+                        <div class="vlt-tab-panel is-active" data-panel="tab2-1">
+                            <p>Mostrando todos los elementos...</p>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab2-2">
+                            <p>Mostrando solo elementos activos...</p>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab2-3">
+                            <p>Mostrando elementos completados...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="vlt-h3">Estilo Cards</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch;">
+                    <div class="vlt-tabs" id="tabs-demo-3">
+                        <div class="vlt-tabs-list vlt-tabs-list--cards" role="tablist">
+                            <button class="vlt-tab is-active" data-tab="tab3-1">
+                                <i class="ph-regular ph-chart-line"></i>
+                                <span>Análisis</span>
+                            </button>
+                            <button class="vlt-tab" data-tab="tab3-2">
+                                <i class="ph-regular ph-database"></i>
+                                <span>Datos</span>
+                            </button>
+                            <button class="vlt-tab" data-tab="tab3-3">
+                                <i class="ph-regular ph-file-text"></i>
+                                <span>Reportes</span>
+                            </button>
+                        </div>
+                        <div class="vlt-tab-panel is-active" data-panel="tab3-1">
+                            <div class="vlt-card">
+                                <div class="vlt-card-body">
+                                    <h4>Panel de Análisis</h4>
+                                    <p>Visualiza métricas y estadísticas importantes.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab3-2">
+                            <div class="vlt-card">
+                                <div class="vlt-card-body">
+                                    <h4>Base de Datos</h4>
+                                    <p>Accede a tus datos almacenados.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vlt-tab-panel" data-panel="tab3-3">
+                            <div class="vlt-card">
+                                <div class="vlt-card-body">
+                                    <h4>Reportes Generados</h4>
+                                    <p>Consulta y descarga reportes.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- BREADCRUMBS -->
+            <section id="nav-breadcrumb">
+                <h2 class="vlt-h2">Navegación: Breadcrumbs</h2>
+                <p>Muestra la ubicación actual del usuario dentro de la jerarquía del sitio.</p>
+                
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: flex-start; gap: var(--vlt-space-6);">
+                    <nav class="vlt-breadcrumb" aria-label="Breadcrumb">
+                        <div class="vlt-breadcrumb-item">
+                            <a href="#" class="vlt-breadcrumb-link">Inicio</a>
+                        </div>
+                        <span class="vlt-breadcrumb-separator">/</span>
+                        <div class="vlt-breadcrumb-item">
+                            <a href="#" class="vlt-breadcrumb-link">Productos</a>
+                        </div>
+                        <span class="vlt-breadcrumb-separator">/</span>
+                        <div class="vlt-breadcrumb-item">
+                            <a href="#" class="vlt-breadcrumb-link">Electrónica</a>
+                        </div>
+                        <span class="vlt-breadcrumb-separator">/</span>
+                        <div class="vlt-breadcrumb-item">
+                            <span class="vlt-breadcrumb-current">Laptop HP Pavilion</span>
+                        </div>
+                    </nav>
+                    
+                    <nav class="vlt-breadcrumb" aria-label="Breadcrumb con iconos">
+                        <div class="vlt-breadcrumb-item">
+                            <a href="#" class="vlt-breadcrumb-link">
+                                <i class="ph-regular ph-house"></i>
+                            </a>
+                        </div>
+                        <span class="vlt-breadcrumb-separator">
+                            <i class="ph-regular ph-caret-right"></i>
+                        </span>
+                        <div class="vlt-breadcrumb-item">
+                            <a href="#" class="vlt-breadcrumb-link">Configuración</a>
+                        </div>
+                        <span class="vlt-breadcrumb-separator">
+                            <i class="ph-regular ph-caret-right"></i>
+                        </span>
+                        <div class="vlt-breadcrumb-item">
+                            <span class="vlt-breadcrumb-current">Seguridad</span>
+                        </div>
+                    </nav>
+                </div>
+            </section>
+            
+            <!-- BADGE -->
+            <section id="feedback-badge">
+                <h2 class="vlt-h2">Feedback: Badge</h2>
+                <p>Pequeñas etiquetas para mostrar estado, conteos o categorías.</p>
+                
+                <h3 class="vlt-h3">Variantes de Color</h3>
+                <div class="vlt-component-preview">
+                    <span class="vlt-badge vlt-badge--primary">Primary</span>
+                    <span class="vlt-badge vlt-badge--success">Success</span>
+                    <span class="vlt-badge vlt-badge--error">Error</span>
+                    <span class="vlt-badge vlt-badge--warning">Warning</span>
+                    <span class="vlt-badge vlt-badge--gray">Gray</span>
+                </div>
+                
+                <h3 class="vlt-h3">Con Iconos y Contadores</h3>
+                <div class="vlt-component-preview">
+                    <span class="vlt-badge vlt-badge--primary">
+                        <i class="ph-fill ph-bell"></i>
+                        <span>12 nuevos</span>
+                    </span>
+                    <span class="vlt-badge vlt-badge--success">
+                        <i class="ph-fill ph-check"></i>
+                        <span>Verificado</span>
+                    </span>
+                    <span class="vlt-badge vlt-badge--error">
+                        <i class="ph-fill ph-warning"></i>
+                        <span>3 errores</span>
+                    </span>
+                </div>
+                
+                <h3 class="vlt-h3">Con Punto Indicador</h3>
+                <div class="vlt-component-preview">
+                    <span class="vlt-badge vlt-badge--success vlt-badge--dot">En línea</span>
+                    <span class="vlt-badge vlt-badge--error vlt-badge--dot">Desconectado</span>
+                    <span class="vlt-badge vlt-badge--warning vlt-badge--dot">Ausente</span>
+                </div>
+                
+                <h3 class="vlt-h3">En Contexto</h3>
+                <div class="vlt-component-preview" style="gap: var(--vlt-space-8);">
+                    <button class="vlt-button vlt-button--secondary">
+                        <i class="ph-regular ph-envelope"></i>
+                        <span>Mensajes</span>
+                        <span class="vlt-badge vlt-badge--primary">5</span>
+                    </button>
+                    
+                    <button class="vlt-button vlt-button--secondary">
+                        <i class="ph-regular ph-shopping-cart"></i>
+                        <span>Carrito</span>
+                        <span class="vlt-badge vlt-badge--error">3</span>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TOAST -->
+            <section id="feedback-toast">
+                <h2 class="vlt-h2">Feedback: Toast Notifications</h2>
+                <p>Notificaciones temporales que aparecen en la esquina de la pantalla.</p>
+                
+                <div class="vlt-component-preview">
+                    <button class="vlt-button vlt-button--primary" onclick="showToastDemo('success')">
+                        <i class="ph-regular ph-check-circle"></i>
+                        <span>Mostrar Éxito</span>
+                    </button>
+                    <button class="vlt-button vlt-button--secondary" onclick="showToastDemo('error')">
+                        <i class="ph-regular ph-x-circle"></i>
+                        <span>Mostrar Error</span>
+                    </button>
+                    <button class="vlt-button vlt-button--secondary" onclick="showToastDemo('warning')">
+                        <i class="ph-regular ph-warning-circle"></i>
+                        <span>Mostrar Advertencia</span>
+                    </button>
+                </div>
+                
+                <h3 class="vlt-h3">Ejemplos Visuales</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch; gap: var(--vlt-space-3);">
+                    <div class="vlt-toast vlt-toast--success">
+                        <i class="vlt-toast-icon ph-fill ph-check-circle"></i>
+                        <div class="vlt-toast-content">
+                            <div class="vlt-toast-title">¡Cambios guardados!</div>
+                            <div class="vlt-toast-message">Tu configuración se actualizó correctamente.</div>
+                        </div>
+                        <button class="vlt-toast-close">
+                            <i class="ph-regular ph-x"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="vlt-toast vlt-toast--error">
+                        <i class="vlt-toast-icon ph-fill ph-x-circle"></i>
+                        <div class="vlt-toast-content">
+                            <div class="vlt-toast-title">Error al guardar</div>
+                            <div class="vlt-toast-message">No se pudo conectar al servidor.</div>
+                        </div>
+                        <button class="vlt-toast-close">
+                            <i class="ph-regular ph-x"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="vlt-toast vlt-toast--warning">
+                        <i class="vlt-toast-icon ph-fill ph-warning-circle"></i>
+                        <div class="vlt-toast-content">
+                            <div class="vlt-toast-title">Acción requerida</div>
+                            <div class="vlt-toast-message">Por favor verifica tu información.</div>
+                        </div>
+                        <button class="vlt-toast-close">
+                            <i class="ph-regular ph-x"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- PROGRESS -->
+            <section id="feedback-progress">
+                <h2 class="vlt-h2">Feedback: Progress Bar</h2>
+                <p>Indica el progreso de una operación o proceso.</p>
+                
+                <h3 class="vlt-h3">Tamaños</h3>
+                <div class="vlt-component-preview" style="flex-direction: column; align-items: stretch; gap: var(--vlt-space-4);">
+                    <div>
+                        <p style="margin-bottom: var(--vlt-space-2); font-size: var(--vlt-text-sm); color: var(--vlt-gray-600);">Pequeño (25%)</p>
+                        <div class="vlt-progress vlt-progress--sm">
+                            <div class="vlt-progress-bar" style="width: 25%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p style="margin-bottom: var(--vlt-space-2); font-size: var(--vlt-text-sm); color: var(--vlt-gray-600);">Normal (50%)</p>
+                        <div class="vlt-progress">
+                            <div class="vlt-progress-bar" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p style="margin-bottom: var(--vlt-space-2); font-size: var(--vlt-text-sm); color: var(--vlt-gray-600);">Grande (75%)</p>
+                        <div class="vlt-progress vlt-progress--lg">
+                            <div class="vlt-progress-bar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p style="margin-bottom: var(--vlt-space-2); font-size: var(--vlt-text-sm); color: var(--vlt-gray-600);">Indeterminado (cargando...)</p>
+                        <div class="vlt-progress vlt-progress--indeterminate">
+                            <div class="vlt-progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- DROPDOWN -->
+            <section id="menu-dropdown">
+                <h2 class="vlt-h2">Menús: Dropdown</h2>
+                <p>Menú desplegable con opciones de acciones.</p>
+                
+                <div class="vlt-component-preview">
+                    <div class="vlt-dropdown" id="dropdown-demo">
+                        <button class="vlt-button vlt-button--secondary" onclick="toggleDropdown()">
+                            <span>Opciones</span>
+                            <i class="ph-regular ph-caret-down"></i>
+                        </button>
+                        <div class="vlt-dropdown-menu" id="dropdown-menu">
+                            <button class="vlt-dropdown-item">
+                                <i class="ph-regular ph-user"></i>
+                                <span>Mi perfil</span>
+                            </button>
+                            <button class="vlt-dropdown-item">
+                                <i class="ph-regular ph-gear"></i>
+                                <span>Configuración</span>
+                            </button>
+                            <button class="vlt-dropdown-item">
+                                <i class="ph-regular ph-bell"></i>
+                                <span>Notificaciones</span>
+                            </button>
+                            <div class="vlt-dropdown-divider"></div>
+                            <button class="vlt-dropdown-item">
+                                <i class="ph-regular ph-question"></i>
+                                <span>Ayuda</span>
+                            </button>
+                            <button class="vlt-dropdown-item vlt-dropdown-item--danger">
+                                <i class="ph-regular ph-sign-out"></i>
+                                <span>Cerrar sesión</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+    </div>
+
+    <!-- MODAL HTML -->
+    <div class="vlt-modal-overlay" id="demo-modal">
+      <div class="vlt-modal">
+        <div class="vlt-modal-header">
+          <h3 class="vlt-modal-title">Título del Modal</h3>
+          <button class="vlt-modal-close-btn" onclick="closeModal()">
+            <i class="ph-regular ph-x"></i>
+          </button>
+        </div>
+        <div class="vlt-modal-body">
+          <p>Este es el cuerpo del modal. Aquí puedes poner formularios, texto informativo, o cualquier otro contenido.</p>
+          <div class="vlt-form-group" style="margin-top: var(--vlt-space-4);">
+            <label for="modal-input" class="vlt-label">Ejemplo de Input</label>
+            <input type="text" id="modal-input" class="vlt-input" placeholder="Escribe algo...">
+          </div>
+        </div>
+        <div class="vlt-modal-footer">
+          <button class="vlt-button vlt-button--secondary" onclick="closeModal()">Cancelar</button>
+          <button class="vlt-button vlt-button--primary" onclick="closeModal()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // Esperar a que todo cargue
+        window.addEventListener('load', () => {
+            
+            // 1. Inicializar Phosphor Icons
+            if (typeof phosphor !== 'undefined') {
+                phosphor.replace();
+            }
+            
+            // 2. Navegación mejorada con smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    if (this.classList.contains('is-disabled')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                        
+                        // Actualizar active state en sidebar
+                        document.querySelectorAll('.vlt-sidebar-nav-link').forEach(link => {
+                            link.classList.remove('is-active');
+                        });
+                        this.classList.add('is-active');
+                    }
+                });
+            });
+            
+            // 3. Bottom Navigation Demo
+            const bottomNavItems = document.querySelectorAll('#bottom-nav-demo [data-nav-item]');
+            bottomNavItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    bottomNavItems.forEach(i => i.classList.remove('is-active'));
+                    item.classList.add('is-active');
+                    if (typeof phosphor !== 'undefined') {
+                        phosphor.replace();
+                    }
+                });
+            });
+            
+            // 4. Tabs functionality
+            document.querySelectorAll('.vlt-tabs').forEach(tabContainer => {
+                const tabs = tabContainer.querySelectorAll('.vlt-tab');
+                const panels = tabContainer.querySelectorAll('.vlt-tab-panel');
+                
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        if (tab.disabled) return;
+                        
+                        const targetPanel = tab.dataset.tab;
+                        
+                        // Remove active from all tabs and panels in this container
+                        tabs.forEach(t => t.classList.remove('is-active'));
+                        panels.forEach(p => p.classList.remove('is-active'));
+                        
+                        // Add active to clicked tab and corresponding panel
+                        tab.classList.add('is-active');
+                        const panel = tabContainer.querySelector(`[data-panel="${targetPanel}"]`);
+                        if (panel) {
+                            panel.classList.add('is-active');
+                        }
+                    });
+                    
+                    // Keyboard navigation for tabs
+                    tab.addEventListener('keydown', (e) => {
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            const currentIndex = Array.from(tabs).indexOf(tab);
+                            let nextIndex = e.key === 'ArrowRight' ? currentIndex + 1 : currentIndex - 1;
+                            
+                            // Wrap around
+                            if (nextIndex >= tabs.length) nextIndex = 0;
+                            if (nextIndex < 0) nextIndex = tabs.length - 1;
+                            
+                            tabs[nextIndex].focus();
+                            tabs[nextIndex].click();
+                        }
+                    });
+                });
+            });
+        });
+        
+        // 5. Modal functions (globales para onclick)
+        function openModal() {
+            const modal = document.getElementById('demo-modal');
+            modal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('demo-modal');
+            modal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+        
+        // 6. Toast system
+        let toastContainer = null;
+        
+        function getToastContainer() {
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.className = 'vlt-toast-container';
+                document.body.appendChild(toastContainer);
+            }
+            return toastContainer;
+        }
+        
+        function showToastDemo(type) {
+            const messages = {
+                success: {
+                    title: '¡Operación exitosa!',
+                    message: 'Los cambios se guardaron correctamente.',
+                    icon: 'ph-fill ph-check-circle'
+                },
+                error: {
+                    title: 'Error al procesar',
+                    message: 'No se pudo completar la operación.',
+                    icon: 'ph-fill ph-x-circle'
+                },
+                warning: {
+                    title: 'Advertencia',
+                    message: 'Revisa la información antes de continuar.',
+                    icon: 'ph-fill ph-warning-circle'
+                }
+            };
+            
+            const config = messages[type];
+            showToast(config.title, config.message, type, config.icon);
+        }
+        
+        function showToast(title, message, type = 'success', iconClass = 'ph-fill ph-check-circle') {
+            const container = getToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `vlt-toast vlt-toast--${type}`;
+            toast.innerHTML = `
+                <i class="vlt-toast-icon ${iconClass}"></i>
+                <div class="vlt-toast-content">
+                    <div class="vlt-toast-title">${title}</div>
+                    <div class="vlt-toast-message">${message}</div>
+                </div>
+                <button class="vlt-toast-close">
+                    <i class="ph-regular ph-x"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Reinitialize icons
+            if (typeof phosphor !== 'undefined') {
+                phosphor.replace();
+            }
+            
+            // Close button
+            toast.querySelector('.vlt-toast-close').addEventListener('click', () => {
+                removeToast(toast);
+            });
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                removeToast(toast);
+            }, 5000);
+        }
+        
+        function removeToast(toast) {
+            toast.classList.add('is-exiting');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+        
+        // 7. Dropdown functionality
+        function toggleDropdown() {
+            const menu = document.getElementById('dropdown-menu');
+            menu.classList.toggle('is-open');
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('dropdown-demo');
+            const menu = document.getElementById('dropdown-menu');
+            
+            if (dropdown && menu && !dropdown.contains(e.target)) {
+                menu.classList.remove('is-open');
+            }
+        });
+        
+        // 8. Cerrar modal con Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                
+                // Close dropdown too
+                const menu = document.getElementById('dropdown-menu');
+                if (menu) {
+                    menu.classList.remove('is-open');
+                }
+            }
+        });
+        
+        // 9. Cerrar modal al hacer clic en overlay
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('vlt-modal-overlay')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

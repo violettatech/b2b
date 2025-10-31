@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violetta - Design System v2.0</title>
+
+    <!-- 1. Importar la fuente 'Inter' (mencionada en el DS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- 2. Importar Lucide Icons (mencionado en el DS) -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <style>
+        /* =========================================
+         * :ROOT - TOKENS DEL DESIGN SYSTEM (Páginas 2-9)
+         * ========================================= */
+        :root {
+            /* Colores Principales */
+            --violetta-primary-50: #fef1f7;
+            --violetta-primary-100: #fee5f0;
+            --violetta-primary-500: #f83b82;
+            --violetta-primary-700: #c90d4a;
+
+            /* Colores Secundarios */
+            --violetta-secondary-50: #faf5ff;
+            --violetta-secondary-500: #a855f7;
+
+            /* Gradientes */
+            --violetta-gradient-primary: linear-gradient(135deg, #fe66a4 0%, #f83b82 100%);
+            --violetta-gradient-soft: linear-gradient(135deg, #fef1f7 0%, #faf5ff 100%);
+
+            /* Colores Neutrales */
+            --violetta-gray-50: #fafafa;
+            --violetta-gray-100: #f5f5f5;
+            --violetta-gray-200: #e5e5e5;
+            --violetta-gray-400: #a3a3a3;
+            --violetta-gray-600: #525252;
+            --violetta-gray-700: #404040;
+            --violetta-gray-900: #171717;
+            --violetta-white: #ffffff;
+            --violetta-black: #0a0a0a;
+
+            /* Colores Semánticos */
+            --violetta-success: #10b981;
+            --violetta-success-light: #d1fae5;
+            --violetta-success-dark: #047857;
+            --violetta-error: #ef4444;
+            --violetta-error-light: #fee2e2;
+            --violetta-error-dark: #b91c1c;
+
+            /* Tipografía */
+            --violetta-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --violetta-font-mono: 'Roboto Mono', monospace;
+            --violetta-text-xs: 0.75rem;
+            --violetta-text-sm: 0.875rem;
+            --violetta-text-base: 1rem;
+            --violetta-text-lg: 1.125rem;
+            --violetta-text-xl: 1.25rem;
+            --violetta-text-2xl: 1.5rem;
+            --violetta-text-3xl: 1.875rem;
+            --violetta-text-4xl: 2.25rem;
+            --violetta-text-5xl: 3rem;
+            --violetta-text-6xl: 3.75rem;
+
+            --violetta-font-light: 300;
+            --violetta-font-normal: 400;
+            --violetta-font-medium: 500;
+            --violetta-font-semibold: 600;
+            --violetta-font-bold: 700;
+
+            --violetta-leading-tight: 1.25;
+            --violetta-leading-snug: 1.375;
+            --violetta-leading-normal: 1.5;
+            --violetta-leading-relaxed: 1.625;
+
+            /* Espaciado (4px base) */
+            --violetta-space-1: 0.25rem;
+            --violetta-space-2: 0.5rem;
+            --violetta-space-3: 0.75rem;
+            --violetta-space-4: 1rem;
+            --violetta-space-5: 1.25rem;
+            --violetta-space-6: 1.5rem;
+            --violetta-space-8: 2rem;
+            --violetta-space-10: 2.5rem;
+            --violetta-space-12: 3rem;
+            --violetta-space-16: 4rem;
+
+            /* Border Radius */
+            --violetta-radius-sm: 0.5rem;
+            --violetta-radius-md: 0.75rem;
+            --violetta-radius-lg: 1rem;
+            --violetta-radius-xl: 1.5rem;
+            --violetta-radius-2xl: 2rem;
+            --violetta-radius-full: 9999px;
+
+            /* Shadows */
+            --violetta-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --violetta-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --violetta-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* =========================================
+         * ESTILOS BASE Y TIPOGRAFÍA DEL DS
+         * ========================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--violetta-font-sans);
+            font-weight: var(--violetta-font-normal);
+            line-height: var(--violetta-leading-normal);
+            color: var(--violetta-gray-700);
+            background-color: var(--violetta-white);
+        }
+
+        /* Clases de Tipografía del DS (Página 6) */
+        .violetta-display {
+            font-size: var(--violetta-text-6xl);
+            font-weight: var(--violetta-font-bold);
+            line-height: var(--violetta-leading-tight);
+            color: var(--violetta-gray-900);
+        }
+        .violetta-h1 {
+            font-size: var(--violetta-text-4xl);
+            font-weight: var(--violetta-font-bold);
+            line-height: var(--violetta-leading-tight);
+            color: var(--violetta-gray-900);
+        }
+        .violetta-h2 {
+            font-size: var(--violetta-text-3xl);
+            font-weight: var(--violetta-font-semibold);
+            line-height: var(--violetta-leading-snug);
+            color: var(--violetta-gray-900);
+        }
+        .violetta-h3 {
+            font-size: var(--violetta-text-2xl);
+            font-weight: var(--violetta-font-semibold);
+            line-height: var(--violetta-leading-snug);
+            color: var(--violetta-gray-900);
+        }
+        .violetta-body {
+            font-size: var(--violetta-text-base);
+            font-weight: var(--violetta-font-normal);
+            line-height: var(--violetta-leading-normal);
+            color: var(--violetta-gray-700);
+        }
+        .violetta-body-lg {
+            font-size: var(--violetta-text-lg);
+            font-weight: var(--violetta-font-normal);
+            line-height: var(--violetta-leading-relaxed);
+            color: var(--violetta-gray-700);
+        }
+        .violetta-caption {
+            font-size: var(--violetta-text-sm);
+            color: var(--violetta-gray-600);
+        }
+
+        /* =========================================
+         * ESTILOS DE COMPONENTES DEL DS (Página 9+)
+         * ========================================= */
+        
+        /* Botones */
+        .violetta-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--violetta-space-2);
+            padding: var(--violetta-space-4) var(--violetta-space-6);
+            background: var(--violetta-gradient-primary);
+            color: var(--violetta-white);
+            font-size: var(--violetta-text-base);
+            font-weight: var(--violetta-font-medium);
+            border: none;
+            border-radius: var(--violetta-radius-full);
+            box-shadow: var(--violetta-shadow-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .violetta-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--violetta-shadow-lg);
+        }
+        .violetta-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--violetta-space-2);
+            padding: var(--violetta-space-4) var(--violetta-space-6);
+            background: var(--violetta-white);
+            color: var(--violetta-primary-500);
+            font-size: var(--violetta-text-base);
+            font-weight: var(--violetta-font-medium);
+            border: 2px solid var(--violetta-primary-500);
+            border-radius: var(--violetta-radius-full);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .violetta-btn-secondary:hover {
+            background: var(--violetta-primary-50);
+            transform: translateY(-2px);
+        }
+
+        /* Inputs */
+        .violetta-label {
+            display: block;
+            margin-bottom: var(--violetta-space-2);
+            font-size: var(--violetta-text-sm);
+            font-weight: var(--violetta-font-medium);
+            color: var(--violetta-gray-700);
+        }
+        .violetta-input {
+            width: 100%;
+            padding: var(--violetta-space-4) var(--violetta-space-5);
+            font-size: var(--violetta-text-base);
+            font-family: var(--violetta-font-sans);
+            color: var(--violetta-gray-900);
+            background: var(--violetta-white);
+            border: 2px solid var(--violetta-gray-200);
+            border-radius: var(--violetta-radius-lg);
+            transition: all 0.2s ease;
+        }
+        .violetta-input::placeholder {
+            color: var(--violetta-gray-400);
+        }
+        .violetta-input:focus {
+            outline: none;
+            border-color: var(--violetta-primary-500);
+            box-shadow: 0 0 0 3px rgba(248, 59, 130, 0.1);
+        }
+        .violetta-input--error {
+            border-color: var(--violetta-error);
+        }
+        .violetta-input--error:focus {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+        .violetta-input--success {
+            border-color: var(--violetta-success);
+        }
+
+        /* Cards */
+        .violetta-card {
+            background: var(--violetta-white);
+            border-radius: var(--violetta-radius-xl);
+            box-shadow: var(--violetta-shadow-sm);
+            padding: var(--violetta-space-6);
+            transition: all 0.2s ease;
+        }
+        .violetta-card:hover {
+            box-shadow: var(--violetta-shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* Badges */
+        .violetta-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--violetta-space-1) var(--violetta-space-3);
+            font-size: var(--violetta-text-xs);
+            font-weight: var(--violetta-font-medium);
+            border-radius: var(--violetta-radius-full);
+            line-height: 1;
+        }
+        .violetta-badge--primary {
+            background: var(--violetta-primary-100);
+            color: var(--violetta-primary-700);
+        }
+        .violetta-badge--success {
+            background: var(--violetta-success-light);
+            color: var(--violetta-success-dark);
+        }
+        .violetta-badge--error {
+            background: var(--violetta-error-light);
+            color: var(--violetta-error-dark);
+        }
+
+        /* =========================================
+         * ESTILOS DEL SITIO DE DOCUMENTACIÓN
+         * ========================================= */
+
+        .docs-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr; /* Sidebar fija y contenido */
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 260px;
+            background: var(--violetta-gray-50);
+            border-right: 1px solid var(--violetta-gray-200);
+            padding: var(--violetta-space-6) var(--violetta-space-6);
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: var(--violetta-space-2);
+            padding-bottom: var(--violetta-space-4);
+            border-bottom: 1px solid var(--violetta-gray-200);
+            margin-bottom: var(--violetta-space-4);
+        }
+        
+        .sidebar-header i {
+            color: var(--violetta-primary-500);
+        }
+        
+        .sidebar-header h1 {
+            font-size: var(--violetta-text-lg);
+            font-weight: var(--violetta-font-semibold);
+            color: var(--violetta-gray-900);
+            margin: 0;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav .nav-category {
+            font-size: var(--violetta-text-xs);
+            font-weight: var(--violetta-font-semibold);
+            color: var(--violetta-primary-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: var(--violetta-space-6);
+            margin-bottom: var(--violetta-space-3);
+        }
+
+        .sidebar-nav li a {
+            display: block;
+            font-size: var(--violetta-text-sm);
+            font-weight: var(--violetta-font-medium);
+            color: var(--violetta-gray-600);
+            text-decoration: none;
+            padding: var(--violetta-space-2) 0;
+            border-radius: var(--violetta-radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-nav li a:hover {
+            color: var(--violetta-gray-900);
+            transform: translateX(4px);
+        }
+
+        /* --- Content Area --- */
+        .content {
+            grid-column: 2 / -1;
+            padding: var(--violetta-space-10) var(--violetta-space-16);
+            max-width: 1000px;
+        }
+
+        .content section {
+            margin-bottom: var(--violetta-space-16);
+        }
+
+        .content section h2 {
+            margin-bottom: var(--violetta-space-6);
+            padding-bottom: var(--violetta-space-3);
+            border-bottom: 1px solid var(--violetta-gray-200);
+        }
+        
+        .content section h3 {
+             margin-top: var(--violetta-space-8);
+            margin-bottom: var(--violetta-space-4);
+        }
+
+        /* --- Elementos de Documentación --- */
+        
+        /* Cuadrícula de Colores */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: var(--violetta-space-4);
+        }
+        .color-swatch {
+            border-radius: var(--violetta-radius-md);
+            box-shadow: var(--violetta-shadow-sm);
+            overflow: hidden;
+            border: 1px solid var(--violetta-gray-200);
+        }
+        .color-swatch-preview {
+            height: 100px;
+        }
+        .color-swatch-info {
+            padding: var(--violetta-space-3);
+            background: var(--violetta-white);
+            font-size: var(--violetta-text-sm);
+        }
+        .color-swatch-info strong {
+            display: block;
+            font-weight: var(--violetta-font-medium);
+            color: var(--violetta-gray-900);
+        }
+        .color-swatch-info span {
+            font-family: var(--violetta-font-mono);
+            color: var(--violetta-gray-600);
+        }
+        
+        /* Muestra de Tipografía */
+        .type-specimen {
+            display: flex;
+            align-items: baseline;
+            gap: var(--violetta-space-4);
+            padding: var(--violetta-space-2) 0;
+            border-bottom: 1px solid var(--violetta-gray-100);
+        }
+        .type-specimen-label {
+            font-family: var(--violetta-font-mono);
+            font-size: var(--violetta-text-sm);
+            color: var(--violetta-primary-500);
+            width: 100px;
+        }
+        
+        /* Bloque de Código */
+        .code-block {
+            background: var(--violetta-gray-900);
+            color: var(--violetta-gray-100);
+            border-radius: var(--violetta-radius-lg);
+            padding: var(--violetta-space-6);
+            font-family: var(--violetta-font-mono);
+            font-size: var(--violetta-text-sm);
+            overflow-x: auto;
+            margin-top: var(--violetta-space-4);
+        }
+        .code-block code {
+            white-space: pre;
+        }
+        
+        /* Caja de Vista Previa */
+        .preview-box {
+            background: var(--violetta-gradient-soft);
+            border: 1px solid var(--violetta-gray-100);
+            border-radius: var(--violetta-radius-lg);
+            padding: var(--violetta-space-8);
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--violetta-space-4);
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        /* --- Responsivo --- */
+        @media (max-width: 1024px) {
+            .docs-layout {
+                grid-template-columns: 1fr; /* Pila única en móvil */
+            }
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--violetta-gray-200);
+            }
+            .content {
+                grid-column: 1 / -1;
+                padding: var(--violetta-space-6) var(--violetta-space-4);
+            }
+            .sidebar-nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--violetta-space-4);
+            }
+            .sidebar-nav .nav-category {
+                width: 100%;
+                margin-top: var(--violetta-space-2);
+                margin-bottom: var(--violetta-space-1);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="docs-layout">
+        <!-- ==================
+             BARRA LATERAL
+             ================== -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="heart"></i>
+                <h1>Violetta Design System</h1>
+            </div>
+            <div class="sidebar-nav">
+                <ul>
+                    <li class="nav-category">Introducción</li>
+                    <li><a href="#principios">Principios de Diseño</a></li>
+                    
+                    <li class="nav-category">Tokens</li>
+                    <li><a href="#colores">Colores</a></li>
+                    <li><a href="#tipografia">Tipografía</a></li>
+                    <li><a href="#espaciado">Espaciado y Grid</a></li>
+                    <li><a href="#sombras">Sombras</a></li>
+                    
+                    <li class="nav-category">Componentes</li>
+                    <li><a href="#botones">Botones</a></li>
+                    <li><a href="#inputs">Inputs</a></li>
+                    <li><a href="#cards">Cards</a></li>
+                    <li><a href="#badges">Badges</a></li>
+                    
+                    <li class="nav-category">Patrones</li>
+                    <li><a href="#patron-chat">Burbuja de Chat</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- ==================
+             CONTENIDO PRINCIPAL
+             ================== -->
+        <main class="content">
+            
+            <!-- ====== Principios ====== -->
+            <section id="principios">
+                <h2 class="violetta-h2">Principios de Diseño</h2>
+                <ol>
+                    <li><strong>Minimalista y Profesional:</strong> Diseño limpio sin ornamentos excesivos. Foco en el contenido.</li>
+                    <li><strong>Cálido y Acogedor:</strong> Uso de rosa/morado como color principal, tonos suaves y elementos redondeados.</li>
+                    <li><strong>Empoderante, no Infantilizante:</strong> Lenguaje directo y respetuoso.</li>
+                    <li><strong>Seguro y Confiable:</strong> Indicadores claros de privacidad y diseño consistente.</li>
+                </ol>
+            </section>
+
+            <!-- ====== Colores ====== -->
+            <section id="colores">
+                <h2 class="violetta-h2">Colores</h2>
+                
+                <h3 class="violetta-h3">Colores Principales</h3>
+                <div class="color-grid">
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-primary-500);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Primary 500</strong>
+                            <span>--violetta-primary-500</span>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-primary-100);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Primary 100</strong>
+                            <span>--violetta-primary-100</span>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-primary-50);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Primary 50</strong>
+                            <span>--violetta-primary-50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="violetta-h3">Colores Neutrales</h3>
+                <div class="color-grid">
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-gray-900);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Gray 900</strong>
+                            <span>--violetta-gray-900</span>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-gray-700);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Gray 700</strong>
+                            <span>--violetta-gray-700</span>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-gray-200);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Gray 200</strong>
+                            <span>--violetta-gray-200</span>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-swatch-preview" style="background-color: var(--violetta-gray-50);"></div>
+                        <div class="color-swatch-info">
+                            <strong>Gray 50</strong>
+                            <span>--violetta-gray-50</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ====== Tipografía ====== -->
+            <section id="tipografia">
+                <h2 class="violetta-h2">Tipografía</h2>
+                <p class="violetta-body-lg">La fuente principal es 'Inter'. Se usa una jerarquía de escala clara para mantener la consistencia.</p>
+                
+                <h3 class="violetta-h3">Jerarquía Tipográfica</h3>
+                
+                <div class="type-specimen">
+                    <span class="type-specimen-label">6xl (60px)</span>
+                    <span class="violetta-display" style="font-size: var(--violetta-text-6xl);">Display</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">4xl (36px)</span>
+                    <span class="violetta-h1">Heading 1</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">3xl (30px)</span>
+                    <span class="violetta-h2">Heading 2</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">2xl (24px)</span>
+                    <span class="violetta-h3">Heading 3</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">lg (18px)</span>
+                    <span class="violetta-body-lg">Body Large</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">base (16px)</span>
+                    <span class="violetta-body">Body</span>
+                </div>
+                <div class="type-specimen">
+                    <span class="type-specimen-label">sm (14px)</span>
+                    <span class="violetta-caption">Caption</span>
+                </div>
+            </section>
+            
+            <!-- ====== Componentes ====== -->
+            <section id="componentes">
+                <h2 class="violetta-h2">Componentes</h2>
+            </section>
+
+            <!-- ====== Botones ====== -->
+            <section id="botones">
+                <h3 class="violetta-h3">Botones</h3>
+                <p class="violetta-body">Botones principales para llamadas a la acción.</p>
+                
+                <div class="preview-box">
+                    <button class="violetta-btn-primary">Botón Primario</button>
+                    <button class="violetta-btn-secondary">Botón Secundario</button>
+                </div>
+                
+                <pre class="code-block"><code>&lt;button class="violetta-btn-primary"&gt;Botón Primario&lt;/button&gt;
+&lt;button class="violetta-btn-secondary"&gt;Botón Secundario&lt;/button&gt;</code></pre>
+            </section>
+            
+            <!-- ====== Inputs ====== -->
+            <section id="inputs">
+                <h3 class="violetta-h3">Inputs</h3>
+                <p class="violetta-body">Campos de formulario para la entrada de datos del usuario.</p>
+                
+                <div class="preview-box" style="flex-direction: column; align-items: stretch; gap: var(--violetta-space-6);">
+                    <div>
+                        <label for="demo-1" class="violetta-label">Input Base</label>
+                        <input type="text" id="demo-1" class="violetta-input" placeholder="tu@correo.com">
+                    </div>
+                    <div>
+                        <label for="demo-2" class="violetta-label">Input con Error</label>
+                        <input type="text" id="demo-2" class="violetta-input violetta-input--error" value="correo-invalido">
+                    </div>
+                     <div>
+                        <label for="demo-3" class="violetta-label">Input Correcto</label>
+                        <input type="text" id="demo-3" class="violetta-input violetta-input--success" value="correo@valido.com">
+                    </div>
+                </div>
+                
+                <pre class="code-block"><code>&lt;label for="email" class="violetta-label"&gt;Input Base&lt;/label&gt;
+&lt;input type="text" class="violetta-input" placeholder="tu@correo.com"&gt;
+
+&lt;input type="text" class="violetta-input violetta-input--error"&gt;
+&lt;input type="text" class="violetta-input violetta-input--success"&gt;</code></pre>
+            </section>
+            
+            <!-- ====== Cards ====== -->
+            <section id="cards">
+                <h3 class="violetta-h3">Cards</h3>
+                <p class="violetta-body">Contenedores de contenido con sombra y bordes redondeados.</p>
+                
+                <div class="preview-box">
+                    <div class="violetta-card" style="max-width: 350px;">
+                        <h3 class="violetta-h3" style="font-size: var(--violetta-text-xl); margin-bottom: var(--violetta-space-2);">Hoy me siento agradecida</h3>
+                        <p class="violetta-caption">12 de octubre, 2025</p>
+                        <p class="violetta-body" style="margin-top: var(--violetta-space-3);">Hoy pude reconocer todo lo que he avanzado...</p>
+                    </div>
+                </div>
+                
+                <pre class="code-block"><code>&lt;div class="violetta-card"&gt;
+  &lt;h3&gt;Título de la Card&lt;/h3&gt;
+  &lt;p&gt;Contenido de la card...&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </section>
+            
+            <!-- ====== Badges ====== -->
+            <section id="badges">
+                <h3 class="violetta-h3">Badges (Etiquetas)</h3>
+                <p class="violetta-body">Etiquetas pequeñas para estados o categorías.</p>
+                
+                <div class="preview-box">
+                    <span class="violetta-badge violetta-badge--primary">Primario</span>
+                    <span class="violetta-badge violetta-badge--success">Éxito</span>
+                    <span class="violetta-badge violetta-badge--error">Error</span>
+                </div>
+                
+                <pre class="code-block"><code>&lt;span class="violetta-badge violetta-badge--primary"&gt;Primario&lt;/span&gt;
+&lt;span class="violetta-badge violetta-badge--success"&gt;Éxito&lt;/span&gt;
+&lt;span class="violetta-badge violetta-badge--error"&gt;Error&lt;/span&gt;</code></pre>
+            </section>
+
+            <!-- ====== Patrones ====== -->
+            <section id="patron-chat">
+                <h2 class="violetta-h2">Patrones de Diseño</h2>
+                <h3 class="violetta-h3">Burbuja de Chat</h3>
+                <p class="violetta-body">Estilos para la conversación principal.</p>
+
+                <!-- Estilos de Chat (Página 31) -->
+                <style>
+                    .violetta-chat-message {
+                        max-width: 75%;
+                        padding: var(--violetta-space-4) var(--violetta-space-5);
+                        border-radius: var(--violetta-radius-xl);
+                        line-height: var(--violetta-leading-normal);
+                    }
+                    .violetta-chat-message--user {
+                        background: var(--violetta-gradient-primary);
+                        color: var(--violetta-white);
+                        border-bottom-right-radius: var(--violetta-radius-sm);
+                        margin-left: auto; /* Alinea a la derecha */
+                    }
+                    .violetta-chat-message--bot {
+                        background: var(--violetta-white);
+                        border: 1px solid var(--violetta-gray-200);
+                        color: var(--violetta-gray-900);
+                        border-bottom-left-radius: var(--violetta-radius-sm);
+                        margin-right: auto; /* Alinea a la izquierda */
+                    }
+                </style>
+                
+                <div class="preview-box" style="flex-direction: column; align-items: stretch; background: var(--violetta-gray-50); padding: var(--violetta-space-4);">
+                    <div class="violetta-chat-message violetta-chat-message--bot">
+                        <p>Te escucho. ¿Qué es lo que más te confunde?</p>
+                    </div>
+                     <div class="violetta-chat-message violetta-chat-message--user">
+                        <p>Me siento confundida sobre mi relación</p>
+                    </div>
+                </div>
+                
+                <pre class="code-block"><code>&lt;div class="violetta-chat-message violetta-chat-message--bot"&gt;...&lt;/div&gt;
+&lt;div class="violetta-chat-message violetta-chat-message--user"&gt;...&lt;/div&gt;</code></pre>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Script final para inicializar los iconos -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+

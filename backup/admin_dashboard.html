@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Chart.js desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Carga de WordCloud2.js desde CDN (versión minificada) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wordcloud2.js/1.1.0/wordcloud2.min.js"></script>
+    <!-- Carga de Lucide Icons desde CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Estilos personalizados para el modal */
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Encabezado Principal -->
+    <header class="bg-white p-6 shadow-md flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-800">Panel de Administración HR</h1>
+        <button id="help-btn" class="bg-violet-100 text-violet-700 font-semibold py-2 px-4 rounded-full flex items-center gap-2 hover:bg-violet-200 transition-colors">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+            Ayuda
+        </button>
+    </header>
+
+    <!-- Contenedor Principal del Dashboard -->
+    <main class="p-6">
+        
+        <!-- Sección de KPIs (Indicadores Clave) -->
+        <section class="mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card: Usuarios Activos -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Usuarios Activos (Mes)</h2>
+                    <p id="kpi-users" class="text-3xl font-bold text-violet-600">--</p>
+                </div>
+                <!-- Card: Tasa de Engagement -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Tasa de Engagement</h2>
+                    <p id="kpi-engagement" class="text-3xl font-bold text-violet-600">--%</p>
+                </div>
+                <!-- Card: Tendencia de Ánimo -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Tendencia Ánimo General</h2>
+                    <p id="kpi-mood" class="text-3xl font-bold text-gray-700">--</p>
+                </div>
+                <!-- Card: Caminos Populares -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Camino Más Usado</h2>
+                    <p id="kpi-path" class="text-xl font-bold text-violet-600">--</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Herramientas y Gráficos -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Columna Izquierda (Herramientas de Gestión) -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Card: Gestión de Usuarios -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Gestión de Colaboradoras</h2>
+                    <p class="text-gray-600 mb-4">Revisar, agregar o desactivar cuentas de usuarias.</p>
+                    <button id="manage-users-btn" class="w-full bg-violet-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-violet-700 transition-colors">
+                        Gestionar
+                    </button>
+                </div>
+
+                <!-- Card: Generador de Reportes -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Generador de Reportes</h2>
+                    <p class="text-gray-600 mb-4">Generar reportes de diagnóstico y uso.</p>
+                    
+                    <!-- **** CORRECCIÓN DE NOTA 2: Opciones del dropdown actualizadas **** -->
+                    <select id="report-type" class="w-full border border-gray-300 rounded-lg p-3 mb-4 bg-white">
+                        <option value="reporte-habilidades">Reporte de Habilidades Socioemocionales</option>
+                        <option value="reporte-autonomia">Reporte de Autonomía</option>
+                        <option value="reporte-general">Reporte General del Quiz</option>
+                    </select>
+                    
+                    <button id="generate-report-btn" class="w-full bg-violet-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-violet-700 transition-colors">
+                        Generar Reporte
+                    </button>
+                </div>
+
+                <!-- Card: Quiz Diagnóstico -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Quiz Diagnóstico</h2>
+                    <p class="text-gray-600 mb-4">Administrar preguntas y ver resultados.</p>
+                    <div class="flex gap-4">
+                        <button id="quiz-results-btn" class="w-full bg-violet-100 text-violet-700 font-bold py-3 px-4 rounded-lg hover:bg-violet-200 transition-colors">
+                            Ver Resultados
+                        </button>
+                        <button id="quiz-config-btn" class="w-full bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                            Configurar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card: Editor de Caminos Conversacionales -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Caminos Conversacionales</h2>
+                    <p class="text-gray-600 mb-4">Editar el contenido de los 5 módulos de la app.</p>
+                    <button id="paths-editor-btn" class="w-full bg-violet-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-violet-700 transition-colors">
+                        Editar Caminos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna Derecha (Gráficos) -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Card: Gráfico de Tendencia de Ánimo -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Tendencia de Ánimo (Últimos 6 Meses)</h2>
+                    <div class="h-64">
+                        <canvas id="moodTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Card: Nube de Palabras -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Temas Frecuentes (Nube de Palabras)</h2>
+                    <div class="h-64 w-full flex items-center justify-center">
+                        <canvas id="wordCloudCanvas" width="500" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal de Ayuda (Oculto por defecto) -->
+    <div id="help-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center p-4 hidden opacity-0">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 modal-content scale-95 opacity-0">
+            <!-- Encabezado del Modal -->
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Guía del Panel</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <!-- Contenido del Modal -->
+            <div class="space-y-4 text-gray-700">
+                <p>Este es tu centro de control. Aquí puedes administrar todo el contenido y ver la data de tus colaboradoras.</p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>Gestión de Colaboradoras:</strong> Da de alta, baja o edita los permisos de tus usuarias.</li>
+                    <li><strong>Generador de Reportes:</strong> Crea reportes de cumplimiento (NOM-035) o de uso de la plataforma.</li>
+                    <li><strong>Quiz Diagnóstico:</strong> Te permite editar las preguntas del quiz inicial y ver los resultados en gráficos.</li>
+                    <li><strong>Caminos Conversacionales:</strong> Te lleva al editor de contenido para los módulos de Acoso, Bienestar, etc.</li>
+                    <li><strong>Gráficos:</strong> Muestran la tendencia de ánimo general y los temas más mencionados en la app.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Script Principal -->
+    <script>
+        // Esperamos a que todo (incluyendo scripts externos) se cargue
+        window.addEventListener('load', () => {
+
+            // 1. Inicializar Iconos
+            try {
+                lucide.createIcons();
+            } catch (e) {
+                console.error("Lucide icons failed to load.");
+            }
+
+            // --- DATOS SIMULADOS ---
+            const simulatedData = {
+                kpis: {
+                    activeUsers: 284,
+                    engagementRate: 78,
+                    moodTrend: "Positiva",
+                    commonPath: "Bienestar Relacional"
+                },
+                moodTrendData: {
+                    labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun"],
+                    data: [60, 65, 70, 68, 75, 80] // Tendencia positiva
+                },
+                wordCloudData: [
+                    ['Colaboración', 18], ['Apoyo', 15], ['Crecimiento', 12],
+                    ['Estrés', 5], ['Comunicación', 14], ['Límites', 9],
+                    ['Reconocimiento', 10], ['Flexibilidad', 7], ['Equipo', 13]
+                ]
+            };
+
+            // --- RENDERIZADO DE DATOS ---
+
+            // Renderizar KPIs
+            document.getElementById('kpi-users').textContent = simulatedData.kpis.activeUsers;
+            document.getElementById('kpi-engagement').textContent = `${simulatedData.kpis.engagementRate}%`;
+            const moodEl = document.getElementById('kpi-mood');
+            moodEl.textContent = simulatedData.kpis.moodTrend;
+            if (simulatedData.kpis.moodTrend === 'Positiva') {
+                moodEl.classList.add('text-green-600');
+            } else {
+                moodEl.classList.add('text-red-600');
+            }
+            document.getElementById('kpi-path').textContent = simulatedData.kpis.commonPath;
+
+            // Renderizar Gráfico de Tendencia
+            try {
+                const ctxMood = document.getElementById('moodTrendChart').getContext('2d');
+                new Chart(ctxMood, {
+                    type: 'line',
+                    data: {
+                        labels: simulatedData.moodTrendData.labels,
+                        datasets: [{
+                            label: 'Puntuación de Ánimo',
+                            data: simulatedData.moodTrendData.data,
+                            borderColor: '#8B5CF6', // Violeta
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: false, max: 100 }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error("Chart.js failed to initialize:", e);
+            }
+
+            // Renderizar Nube de Palabras
+            try {
+                const canvas = document.getElementById('wordCloudCanvas');
+                if (WordCloud.isSupported) {
+                    WordCloud(canvas, { 
+                        list: simulatedData.wordCloudData,
+                        color: (word, weight) => (weight > 12 ? '#5B21B6' : '#A78BFA'), // Tonos violeta
+                        backgroundColor: '#FFF',
+                        fontFamily: 'sans-serif',
+                        weightFactor: 3
+                    });
+                } else {
+                    canvas.getContext('2d').fillText('Nube de palabras no soportada', 10, 50);
+                }
+            } catch (e) {
+                console.error("WordCloud library not loaded or failed to initialize.", e);
+            }
+
+
+            // --- LÓGICA DE NAVEGACIÓN ---
+
+            // Botón Gestión de Usuarios
+            document.getElementById('manage-users-btn').addEventListener('click', () => {
+                window.location.href = './user_management.html';
+            });
+
+            // Botón Generar Reporte
+            document.getElementById('generate-report-btn').addEventListener('click', () => {
+                const reportType = document.getElementById('report-type').value;
+                // Pasamos el tipo de reporte como parámetro en la URL
+                window.location.href = `./report_generator.html?type=${reportType}`;
+            });
+
+            // Botones del Quiz
+            document.getElementById('quiz-results-btn').addEventListener('click', () => {
+                window.location.href = './quiz_results.html';
+            });
+            document.getElementById('quiz-config-btn').addEventListener('click', () => {
+                window.location.href = './quiz_diagnostic.html';
+            });
+
+            // Botón Editor de Caminos
+            document.getElementById('paths-editor-btn').addEventListener('click', () => {
+                window.location.href = './paths_editor.html';
+            });
+
+            // --- LÓGICA DEL MODAL DE AYUDA ---
+            const helpModal = document.getElementById('help-modal');
+            const helpBtn = document.getElementById('help-btn');
+            const closeBtn = document.getElementById('close-modal-btn');
+            const backdrop = document.querySelector('.modal-backdrop');
+            const modalContent = document.querySelector('.modal-content');
+
+            const openModal = () => {
+                helpModal.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    modalContent.classList.remove('opacity-0', 'scale-95');
+                }, 10); // Pequeño retardo para la transición
+            };
+
+            const closeModal = () => {
+                backdrop.classList.add('opacity-0');
+                modalContent.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    helpModal.classList.add('hidden');
+                }, 300); // Esperar a que termine la transición
+            };
+
+            helpBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            helpModal.addEventListener('click', (e) => {
+                // Cerrar si se hace clic en el fondo
+                if (e.target === helpModal) {
+                    closeModal();
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
+

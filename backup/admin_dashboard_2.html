@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Violetta</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons (¡URL CORREGIDA OTRA VEZ!) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Carga de Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Animación suave de entrada */
+        .card-enter {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Asignar retrasos a las tarjetas */
+        .card-delay-1 { animation-delay: 0.1s; }
+        .card-delay-2 { animation-delay: 0.2s; }
+        .card-delay-3 { animation-delay: 0.3s; }
+        .card-delay-4 { animation-delay: 0.4s; }
+        .card-delay-5 { animation-delay: 0.5s; }
+        .card-delay-6 { animation-delay: 0.6s; }
+
+        /* Estilos del Modal */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeInModal 0.3s ease-out;
+        }
+        .modal-content {
+            position: relative;
+            margin: 10% auto;
+            animation: slideInModal 0.3s ease-out;
+        }
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInModal {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- ENCABEZADO ACTUALIZADO -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Panel de Administración</h1>
+                <p class="text-gray-600">Resumen de bienestar y uso de la plataforma.</p>
+            </div>
+            
+            <!-- Contenedor para botones de header -->
+            <div class="flex items-center space-x-4">
+                <!-- Botón de Ayuda (Onboarding) -->
+                <button id="help-button" class="flex items-center px-4 py-2 bg-white text-gray-700 font-medium rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition-all duration-200">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span class="ml-2 hidden sm:block">Ayuda</span>
+                </button>
+                
+                <!-- ¡NUEVO BOTÓN DE CONFIGURACIÓN! -->
+                <a href="./admin_settings.html" title="Configuración y Perfil" class="flex items-center justify-center px-4 py-2 bg-white text-gray-700 font-medium rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition-all duration-200">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="ml-2 hidden sm:block">Configuración</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Cuadrícula Principal del Dashboard -->
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <!-- 1. KPIs Generales (Ocupa 2 columnas) -->
+            <section class="md:col-span-2 lg:col-span-4 bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-1">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">KPIs Generales</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- KPI 1 -->
+                    <div class="text-center p-4 bg-violet-50 rounded-lg">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">Colaboradoras Activas</h3>
+                        <p id="kpi-users" class="text-3xl font-bold text-violet-600">142</p>
+                    </div>
+                    <!-- KPI 2 -->
+                    <div class="text-center p-4 bg-violet-50 rounded-lg">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">Tasa de Engagement</h3>
+                        <p id="kpi-engagement" class="text-3xl font-bold text-violet-600">68%</p>
+                    </div>
+                    <!-- KPI 3 -->
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">Ánimo General</h3>
+                        <p id="kpi-mood" class="text-3xl font-bold text-green-600">Positivo</p>
+                    </div>
+                    <!-- KPI 4 -->
+                    <div class="text-center p-4 bg-red-50 rounded-lg">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">Temas de Riesgo</h3>
+                        <p id="kpi-risk" class="text-3xl font-bold text-red-600">3</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Gestión de Usuarios -->
+            <section class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-2">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Gestión de Usuarios</h2>
+                <p class="text-sm text-gray-500 mb-4">Agregar, editar o desactivar cuentas de colaboradoras en la plataforma.</p>
+                <a href="./user_management.html" id="manage-users-btn" class="w-full text-center px-4 py-2 bg-violet-600 text-white font-semibold rounded-lg text-sm hover:bg-violet-700 transition-all duration-200">
+                    Gestionar
+                </a>
+            </section>
+            
+            <!-- 3. Generador de Reportes (CON DROPDOWN CORREGIDO) -->
+            <section class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-3">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Generador de Reportes</h2>
+                <p class="text-sm text-gray-500 mb-4">Genera reportes de cumplimiento (NOM-035) y de uso de la plataforma.</p>
+                <form id="report-form" class="space-y-3">
+                    <select id="report-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="socioemocional">Reporte Habilidades Socioemocionales</option>
+                        <option value="autonomia">Reporte de Autonomía</option>
+                        <option value="riesgo-general">Reporte General de Riesgo</option>
+                    </select>
+                    <button type="submit" class="w-full px-4 py-2 bg-gray-700 text-white font-semibold rounded-lg text-sm hover:bg-gray-800 transition-all duration-200">
+                        Generar Reporte
+                    </button>
+                </form>
+            </section>
+
+            <!-- 4. Quiz Diagnóstico (con 2 botones) -->
+            <section class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-4">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Quiz Diagnóstico</h2>
+                <p class="text-sm text-gray-500 mb-4">Configura las preguntas del quiz inicial y analiza los resultados.</p>
+                <div class="flex space-x-3">
+                    <a href="./quiz_diagnostic.html" id="config-quiz-btn" class="w-1/2 text-center px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-lg text-sm hover:bg-gray-200 border border-gray-200 transition-all duration-200">
+                        Configurar
+                    </a>
+                    <a href="./quiz_results.html" id="view-results-btn" class="w-1/2 text-center px-4 py-2 bg-violet-600 text-white font-semibold rounded-lg text-sm hover:bg-violet-700 transition-all duration-200">
+                        Ver Resultados
+                    </a>
+                </div>
+            </section>
+            
+            <!-- 5. Editor de Caminos Conversacionales -->
+            <section class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-5">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Editor de Caminos (B2B)</h2>
+                <p class="text-sm text-gray-500 mb-4">Edita los 5 módulos B2B (Acoso, Límites, etc.) que ven las colaboradoras.</p>
+                <a href="./paths_editor.html" id="manage-paths-btn" class="w-full text-center px-4 py-2 bg-violet-600 text-white font-semibold rounded-lg text-sm hover:bg-violet-700 transition-all duration-200">
+                    Editar Caminos
+                </a>
+            </section>
+
+            <!-- 6. Uso de Caminos (Gráfico Dona) -->
+            <section class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-6">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Uso de Caminos (B2B)</h2>
+                <div class="w-full h-48 flex items-center justify-center">
+                    <canvas id="paths-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- 7. Tendencia de Ánimo (Gráfico Líneas) -->
+            <section class="md:col-span-2 bg-white p-6 rounded-2xl shadow-md border border-gray-200 card-enter card-delay-6">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Tendencia de Ánimo (Últ. 6 Meses)</h2>
+                <div class="w-full h-48 flex items-center justify-center">
+                    <canvas id="mood-chart"></canvas>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal de Ayuda (Onboarding) -->
+    <div id="help-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Guía Rápida del Panel</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="space-y-4 text-gray-600">
+                <p>¡Bienvenida! Este es tu centro de control para la plataforma Violetta B2B.</p>
+                <ul class="list-disc list-outside space-y-2 pl-5">
+                    <li><strong>KPIs Generales:</strong> Un vistazo rápido a la salud de la plataforma.</li>
+                    <li><strong>Gestión de Usuarios:</strong> Aquí puedes dar de alta, baja o editar a las colaboradoras.</li>
+                    <li><strong>Generador de Reportes:</strong> Crea reportes de cumplimiento y uso.</li>
+                    <li><strong>Quiz Diagnóstico:</strong> La herramienta más importante. En <strong>Configurar</strong> creas las preguntas y en <strong>Ver Resultados</strong> analizas las respuestas.</li>
+                    <li><strong>Editor de Caminos (B2B):</strong> Modifica el contenido de los 5 módulos de chat (Acoso, Límites, etc.).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+
+            // --- Lógica de Gráficos (sin cambios) ---
+            const kpiData = {
+                activeUsers: 142,
+                engagementRate: 68,
+                moodTrend: 'Positivo',
+                riskThemes: 3
+            };
+
+            document.getElementById('kpi-users').textContent = kpiData.activeUsers;
+            document.getElementById('kpi-engagement').textContent = `${kpiData.engagementRate}%`;
+            document.getElementById('kpi-mood').textContent = kpiData.moodTrend;
+            document.getElementById('kpi-risk').textContent = kpiData.riskThemes;
+
+            const pathsCtx = document.getElementById('paths-chart')?.getContext('2d');
+            if (pathsCtx) {
+                new Chart(pathsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Acoso', 'Bienestar Relacional', 'Estereotipos', 'Discriminación', 'Procesos'],
+                        datasets: [{
+                            data: [30, 50, 15, 10, 25],
+                            backgroundColor: ['#c084fc', '#a78bfa', '#818cf8', '#60a5fa', '#38bdf8'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    boxWidth: 12,
+                                    font: { size: 10 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const moodCtx = document.getElementById('mood-chart')?.getContext('2d');
+            if (moodCtx) {
+                new Chart(moodCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct'],
+                        datasets: [{
+                            label: 'Puntuación de Ánimo',
+                            data: [65, 68, 70, 75, 73, 78],
+                            borderColor: '#10b981', // green-600
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                suggestedMin: 50,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // --- Lógica de Navegación (sin cambios) ---
+            const reportForm = document.getElementById('report-form');
+            reportForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const reportType = document.getElementById('report-type').value;
+                const url = `./report_generator.html?type=${encodeURIComponent(reportType)}`;
+                window.location.href = url;
+            });
+
+            // --- Lógica del Modal de Ayuda (sin cambios) ---
+            const helpModal = document.getElementById('help-modal');
+            const helpButton = document.getElementById('help-button');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            const openModal = () => helpModal.style.display = 'block';
+            const closeModal = () => helpModal.style.display = 'none';
+
+            helpButton?.addEventListener('click', openModal);
+            closeModalBtn?.addEventListener('click', closeModal);
+            window.addEventListener('click', (e) => {
+                if (e.target === helpModal) {
+                    closeModal();
+                }
+            });
+
+            // --- ¡CORRECCIÓN! Inicializar Iconos Lucide (con Poller) ---
+            function initLucideIcons(retries = 20) {
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                    // console.log("Lucide icons initialized successfully."); // Opcional: para confirmar en consola
+                } else if (retries > 0) {
+                    // Si 'lucide' no está listo, reintentar después de 100ms
+                    setTimeout(() => initLucideIcons(retries - 1), 100);
+                } else {
+                    // Si después de 2 segundos (20 * 100ms) no carga, mostrar error.
+                    console.error("Failed to load Lucide icons after 20 retries.");
+                }
+            }
+            
+            // Iniciar el poller
+            initLucideIcons();
+        });
+    </script>
+
+</body>
+</html>
+

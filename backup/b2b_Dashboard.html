@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel de Administración HR (Interactivo)</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <!-- wordcloud2.js -->
+  <script src="https://cdn.jsdelivr.net/npm/wordcloud@2.1.0/src/wordcloud2.js" defer></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    #wordCloudContainer { min-height: 350px; width: 100%; }
+    .modal-open { overflow: hidden; }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+    <div class="bg-gray-900 text-white text-sm px-4 py-3 rounded-lg shadow-lg" id="toastMsg">Hecho</div>
+  </div>
+
+  <div class="min-h-screen p-4 sm:p-6">
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <header class="mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-800">Panel de Administración HR</h1>
+            <p class="mt-1 text-gray-600">Resumen del bienestar y uso de la plataforma.</p>
+          </div>
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="periodFilter" class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm">
+              <option value="6m">Últ. 6 meses</option>
+              <option value="12m">Últ. 12 meses</option>
+              <option value="ytd">Year to date</option>
+            </select>
+            <button id="refreshBtn" class="px-3 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700">Actualizar datos</button>
+            <button id="exportToolsBtn" class="px-3 py-2 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-50">Exportar uso herramientas (CSV)</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-sm font-medium text-gray-500 mb-1">Usuarios Activos (Mes)</h2>
+          <p id="active-users" class="text-3xl font-bold text-violet-600">...</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-sm font-medium text-gray-500 mb-1">Tasa de Engagement</h2>
+          <p id="engagement-rate" class="text-3xl font-bold text-violet-600">...</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-sm font-medium text-gray-500 mb-1">Tendencia Ánimo General</h2>
+          <p id="mood-trend" class="text-3xl font-bold text-gray-400">...</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-sm font-medium text-gray-500 mb-1">Riesgo Psicosocial</h2>
+          <p id="risk-level" class="text-3xl font-bold text-gray-400">...</p>
+        </div>
+      </section>
+
+      <!-- Acciones rápidas -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col items-start">
+          <h2 class="text-lg font-semibold text-gray-700 mb-2">Gestión de Usuarios</h2>
+          <p class="text-sm text-gray-500 mb-4 flex-grow">Administra altas, bajas y permisos de las colaboradoras.</p>
+          <button id="manage-users-btn" class="w-full px-4 py-2 bg-violet-100 text-violet-700 font-semibold rounded-lg text-sm hover:bg-violet-200 transition-colors">Gestionar</button>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col items-start">
+          <h2 class="text-lg font-semibold text-gray-700 mb-2">Reportes NOM-035</h2>
+          <p class="text-sm text-gray-500 mb-4 flex-grow">Genera y descarga reportes de cumplimiento y factores de riesgo.</p>
+          <button id="view-reports-btn" class="w-full px-4 py-2 bg-blue-100 text-blue-700 font-semibold rounded-lg text-sm hover:bg-blue-200 transition-colors">Ver Reportes</button>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col items-start">
+          <h2 class="text-lg font-semibold text-gray-700 mb-2">Quiz Diagnóstico</h2>
+          <p class="text-sm text-gray-500 mb-4 flex-grow">Configura y analiza los resultados del quiz de diagnóstico inicial.</p>
+          <button id="configure-quiz-btn" class="w-full px-4 py-2 bg-green-100 text-green-700 font-semibold rounded-lg text-sm hover:bg-green-200 transition-colors">Configurar</button>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-lg font-semibold text-gray-700 mb-4">Uso de Herramientas Generales</h2>
+          <canvas id="toolUsageChart"></canvas>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h2 class="text-lg font-semibold text-gray-700 mb-4">Tendencia de Ánimo (Últ. 6 Meses)</h2>
+          <canvas id="moodTrendChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Detalles -->
+      <section class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+          <h2 class="text-lg font-semibold text-gray-700 mb-4">Uso de Caminos Conversacionales</h2>
+          <canvas id="conversationalPathsChart"></canvas>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-3">
+          <h2 class="text-lg font-semibold text-gray-700 mb-4">Nube de Palabras Clave</h2>
+          <div id="wordCloudContainer" class="flex items-center justify-center"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL BASE -->
+  <template id="modalTemplate">
+    <div class="fixed inset-0 z-40 hidden items-end sm:items-center sm:justify-center" role="dialog" aria-modal="true">
+      <div class="fixed inset-0 bg-black/40" data-close="true"></div>
+      <div class="w-full sm:max-w-5xl sm:mx-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-xl relative p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <h3 class="text-xl font-semibold text-gray-800" data-modal-title>Título</h3>
+          <button class="text-gray-500 hover:text-gray-700" data-close="true" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div data-modal-body class="max-h-[80vh] overflow-auto"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Templates de contenido -->
+  <template id="usersTemplate">
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="userSearch" type="search" placeholder="Buscar por nombre, email o rol" class="w-full px-3 py-2 rounded-lg border border-gray-300"/>
+        <button id="addUserBtn" class="px-3 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700">Añadir usuaria/o</button>
+      </div>
+
+      <div class="overflow-auto border border-gray-200 rounded-xl">
+        <table class="min-w-full text-[0.93rem]">
+          <thead class="bg-gray-50 text-gray-600 sticky top-0 z-10">
+            <tr>
+              <th class="text-left px-3 py-2">Nombre</th>
+              <th class="text-left px-3 py-2">Email</th>
+              <th class="text-left px-3 py-2">Rol</th>
+              <th class="text-left px-3 py-2">Estado</th>
+              <th class="text-right px-3 py-2">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="text-gray-600">Filas por página</span>
+          <select id="rowsPerPage" class="px-2 py-1 rounded border border-gray-300">
+            <option>10</option>
+            <option>20</option>
+            <option>50</option>
+          </select>
+          <span id="rowsInfo" class="text-gray-500"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prevPage" class="px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-50 text-sm">Anterior</button>
+          <span id="pageInfo" class="text-sm text-gray-700">Página 1 de 1</span>
+          <button id="nextPage" class="px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-50 text-sm">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="userFormTemplate">
+    <form id="userForm" class="space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Nombre</label>
+          <input name="name" required class="w-full px-3 py-2 rounded-lg border border-gray-300"/>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Email</label>
+          <input type="email" name="email" required class="w-full px-3 py-2 rounded-lg border border-gray-300"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Rol</label>
+          <select name="role" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+            <option>Colaboradora</option>
+            <option>Gerencia</option>
+            <option>Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Estado</label>
+          <select name="status" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="true" class="px-3 py-2 rounded-lg border border-gray-300">Cancelar</button>
+        <button class="px-3 py-2 rounded-lg bg-violet-600 text-white font-semibold">Guardar</button>
+      </div>
+    </form>
+  </template>
+
+  <template id="reportsTemplate">
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Periodo</label>
+          <select id="reportPeriod" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+            <option value="mensual">Mensual</option>
+            <option value="trimestral">Trimestral</option>
+            <option value="semestral">Semestral</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Formato</label>
+          <select id="reportFormat" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+            <option value="csv">CSV</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button id="generateReportBtn" class="w-full px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Generar reporte</button>
+        </div>
+      </div>
+      <p class="text-sm text-gray-500">El reporte incluye KPIs, riesgo psicosocial agregado y desglose por caminos conversacionales conforme a NOM-035.</p>
+      <div class="border rounded-xl p-3">
+        <h4 class="font-semibold text-gray-700 mb-2 text-sm">Vista previa (resumen)</h4>
+        <div id="reportPreview" class="text-sm text-gray-700">—</div>
+      </div>
+    </div>
+  </template>
+
+  <template id="quizTemplate">
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex items-center gap-2">
+          <input id="quizActive" type="checkbox" class="h-4 w-4">
+          <label for="quizActive" class="text-sm text-gray-700">Quiz activo</label>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Mín. respuestas para reporte</label>
+          <input id="quizMinResponses" type="number" min="1" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Mensaje de bienvenida</label>
+        <textarea id="quizWelcome" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button data-close="true" class="px-3 py-2 rounded-lg border border-gray-300">Cerrar</button>
+        <button id="saveQuizBtn" class="px-3 py-2 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700">Guardar</button>
+      </div>
+
+      <hr class="my-2"/>
+      <h4 class="font-semibold text-gray-800">Resultados simulados</h4>
+      <canvas id="quizResultsChart" height="180"></canvas>
+    </div>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ------- Estado simulado + persistencia -------
+      const STORAGE_USERS = 'hr-users';
+      const STORAGE_QUIZ = 'hr-quiz-config';
+
+      const bigDummy = () => ([
+        { name:'Ana Gómez', email:'ana.gomez@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Luis Pérez', email:'luis.perez@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Mara Ruiz', email:'mara.ruiz@empresa.com', role:'Admin', status:'Inactivo' },
+        { name:'Carlos Consuegra', email:'carlos@consuegra.tech', role:'Admin', status:'Activo' },
+        { name:'Sofía Hernández', email:'sofia.h@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Juan Morales', email:'juan.m@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Patricia Lara', email:'patricia.l@empresa.com', role:'Gerencia', status:'Inactivo' },
+        { name:'Daniel Ortega', email:'daniel.o@empresa.com', role:'Admin', status:'Activo' },
+        { name:'Fernanda López', email:'fernanda.l@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'José García', email:'jose.g@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Paula Torres', email:'paula.t@empresa.com', role:'Admin', status:'Activo' },
+        { name:'Andrés Soto', email:'andres.s@empresa.com', role:'Colaboradora', status:'Inactivo' },
+        { name:'Lucía Díaz', email:'lucia.d@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Mario Hernández', email:'mario.h@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Gabriela Cruz', email:'gabriela.c@empresa.com', role:'Admin', status:'Activo' },
+        { name:'Jorge Navarro', email:'jorge.n@empresa.com', role:'Gerencia', status:'Inactivo' },
+        { name:'Valeria Ortiz', email:'valeria.o@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Esteban Rivera', email:'esteban.r@empresa.com', role:'Admin', status:'Activo' },
+        { name:'Carolina Méndez', email:'carolina.m@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Raúl Flores', email:'raul.f@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Diana Paredes', email:'diana.p@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Ignacio Vega', email:'ignacio.v@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Elena Ramos', email:'elena.r@empresa.com', role:'Admin', status:'Inactivo' },
+        { name:'Tomás Castro', email:'tomas.c@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Mónica Ríos', email:'monica.r@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Rafael Luna', email:'rafael.l@empresa.com', role:'Colaboradora', status:'Inactivo' },
+        { name:'Beatriz Peña', email:'beatriz.p@empresa.com', role:'Admin', status:'Activo' },
+        { name:'Héctor Soto', email:'hector.s@empresa.com', role:'Colaboradora', status:'Activo' },
+        { name:'Natalia Cruz', email:'natalia.c@empresa.com', role:'Gerencia', status:'Activo' },
+        { name:'Pablo Méndez', email:'pablo.m@empresa.com', role:'Admin', status:'Activo' }
+      ].map(u => ({ id: crypto.randomUUID(), ...u })));
+
+      function loadUsers() {
+        const raw = localStorage.getItem(STORAGE_USERS);
+        return raw ? JSON.parse(raw) : null;
+      }
+      function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+
+      function ensureSeed() {
+        let u = loadUsers();
+        if (!u) { u = bigDummy(); saveUsers(u); }
+        return u;
+      }
+
+      function loadQuizCfg() {
+        const raw = localStorage.getItem(STORAGE_QUIZ);
+        return raw ? JSON.parse(raw) : { active: true, min: 15, welcome: 'Gracias por participar en el diagnóstico.' };
+      }
+      function saveQuizCfg(cfg) { localStorage.setItem(STORAGE_QUIZ, JSON.stringify(cfg)); }
+
+      // ------- Datos del dashboard (mock) -------
+      let apiData = getApiData(); // inicial
+
+      function getApiData(period = '6m') {
+        return {
+          kpis: { activeUsers: 215, engagementRate: 82, moodTrend: 'positive', riskLevel: 'Bajo' },
+          wordCloudData: [
+            ['Liderazgo', 58], ['Desarrollo', 52], ['Cultura', 48],
+            ['Balance', 45], ['Objetivos', 42], ['Impacto', 39],
+            ['Seguridad', 36], ['Pertenencia', 34], ['Claridad', 31],
+            ['Autonomía', 29], ['Respeto', 26], ['Confianza', 23]
+          ],
+          toolUsage: { labels: ['Diario', 'Ejercicios', 'Chat IA', 'Gamification'], data: [150, 120, 180, 90] },
+          moodTrendData: {
+            labels: period === '12m'
+              ? ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun']
+              : ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+            data: period === '12m'
+              ? [6.2,6.5,6.7,6.9,7.1,7.2,7.3,7.4,7.6,7.8,8.0,8.2]
+              : [6.8, 7.1, 7.0, 7.4, 7.8, 8.2]
+          },
+          conversationalPathsUsage: {
+            labels: ['Bienestar Relacional', 'Estereotipos', 'Procesos Org.', 'Acoso', 'Discriminación'],
+            data: [120, 75, 90, 45, 30]
+          }
+        };
+      }
+
+      // ------- UI helpers -------
+      function showToast(msg='Hecho') {
+        const t = document.getElementById('toast');
+        const m = document.getElementById('toastMsg');
+        m.textContent = msg; t.classList.remove('hidden');
+        setTimeout(()=> t.classList.add('hidden'), 2000);
+      }
+
+      function csvDownload(filename, rows) {
+        const headers = Object.keys(rows[0] || {});
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const body = rows.map(r => headers.map(h => esc(r[h])).join(',')).join('\n');
+        const blob = new Blob([headers.join(',') + '\n' + body], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+      }
+
+      // ------- KPIs -------
+      function updateKpis() {
+        document.getElementById('active-users').textContent = apiData.kpis.activeUsers;
+        document.getElementById('engagement-rate').textContent = `${apiData.kpis.engagementRate}%`;
+
+        const moodElement = document.getElementById('mood-trend');
+        const mood = apiData.kpis.moodTrend;
+        if (mood === 'positive') {
+          moodElement.textContent = 'Positiva 😊';
+          moodElement.className = 'text-3xl font-bold text-green-600';
+        } else if (mood === 'negative') {
+          moodElement.textContent = 'Negativa 😟';
+          moodElement.className = 'text-3xl font-bold text-red-600';
+        } else {
+          moodElement.textContent = 'Estable 😐';
+          moodElement.className = 'text-3xl font-bold text-gray-600';
+        }
+
+        const riskElement = document.getElementById('risk-level');
+        const risk = apiData.kpis.riskLevel;
+        if (risk === 'Bajo') {
+          riskElement.textContent = 'Bajo';
+          riskElement.className = 'text-3xl font-bold text-green-600';
+        } else if (risk === 'Medio') {
+          riskElement.textContent = 'Medio';
+          riskElement.className = 'text-3xl font-bold text-yellow-500';
+        } else {
+          riskElement.textContent = 'Alto';
+          riskElement.className = 'text-3xl font-bold text-red-600';
+        }
+      }
+
+      // ------- Charts -------
+      let toolChart, moodChart, pathsChart, quizChart;
+      function renderCharts() {
+        // Tool Usage
+        const toolCtx = document.getElementById('toolUsageChart').getContext('2d');
+        toolChart?.destroy();
+        toolChart = new Chart(toolCtx, {
+          type: 'bar',
+          data: {
+            labels: apiData.toolUsage.labels,
+            datasets: [{ label: 'Interacciones', data: apiData.toolUsage.data, backgroundColor: 'rgba(139, 92, 246, 0.7)', borderColor: 'rgba(139, 92, 246, 1)', borderWidth: 1, borderRadius: 4 }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // Mood Trend
+        const moodCtx = document.getElementById('moodTrendChart').getContext('2d');
+        moodChart?.destroy();
+        moodChart = new Chart(moodCtx, {
+          type: 'line',
+          data: {
+            labels: apiData.moodTrendData.labels,
+            datasets: [{ label: 'Puntuación Promedio', data: apiData.moodTrendData.data, fill: true, backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 1)', tension: 0.3 }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, suggestedMin: 1, suggestedMax: 10 } } }
+        });
+      }
+
+      function renderConversationalPathsChart() {
+        const ctx = document.getElementById('conversationalPathsChart').getContext('2d');
+        pathsChart?.destroy();
+        pathsChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: apiData.conversationalPathsUsage.labels,
+            datasets: [{
+              label: 'Sesiones Iniciadas',
+              data: apiData.conversationalPathsUsage.data,
+              backgroundColor: ['#8b5cf6', '#60a5fa', '#34d399', '#facc15', '#fb7185'],
+              hoverOffset: 4
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      function renderWordCloud() {
+        const container = document.getElementById('wordCloudContainer');
+        if (typeof WordCloud !== 'undefined') {
+          WordCloud(container, {
+            list: apiData.wordCloudData,
+            gridSize: Math.round(16 * container.offsetWidth / 1024),
+            weightFactor: 6,
+            fontFamily: 'Inter, sans-serif',
+            color: (word, weight) => (weight > 50) ? '#6d28d9' : (weight > 40) ? '#8b5cf6' : '#a78bfa',
+            backgroundColor: '#ffffff', rotateRatio: 0
+          });
+        } else {
+          container.textContent = "Error al cargar la nube de palabras.";
+          console.error("WordCloud no cargó.");
+        }
+      }
+
+      // ------- Modales -------
+      function openModal(title, bodyNode) {
+        const tpl = document.getElementById('modalTemplate');
+        const modal = tpl.content.firstElementChild.cloneNode(true);
+        modal.querySelector('[data-modal-title]').textContent = title;
+        modal.querySelector('[data-modal-body]').appendChild(bodyNode);
+        document.body.appendChild(modal);
+        document.body.classList.add('modal-open');
+        modal.classList.remove('hidden');
+        const close = (e) => {
+          if (e.target.dataset.close === 'true' || e.key === 'Escape') {
+            modal.remove(); document.body.classList.remove('modal-open'); window.removeEventListener('keydown', close);
+          }
+        };
+        modal.addEventListener('click', close);
+        window.addEventListener('keydown', close);
+        return modal;
+      }
+
+      // ------- Gestión de usuarios con paginación -------
+      function renderUsersModal() {
+        const node = document.getElementById('usersTemplate').content.firstElementChild.cloneNode(true);
+        const tbody = node.querySelector('#usersTableBody');
+        const search = node.querySelector('#userSearch');
+        const addBtn = node.querySelector('#addUserBtn');
+        const rowsPerPageSel = node.querySelector('#rowsPerPage');
+        const pageInfo = node.querySelector('#pageInfo');
+        const rowsInfo = node.querySelector('#rowsInfo');
+        const prevBtn = node.querySelector('#prevPage');
+        const nextBtn = node.querySelector('#nextPage');
+
+        let users = ensureSeed(); // cargamos de LS o seed
+        let state = { page: 1, pageSize: Number(rowsPerPageSel.value), query: '' };
+
+        function getFiltered() {
+          const q = state.query.toLowerCase().trim();
+          if (!q) return users;
+          return users.filter(u =>
+            u.name.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            u.role.toLowerCase().includes(q) ||
+            u.status.toLowerCase().includes(q)
+          );
+        }
+
+        function draw() {
+          const list = getFiltered();
+          const total = list.length;
+          const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+          state.page = Math.min(state.page, totalPages);
+
+          const start = (state.page - 1) * state.pageSize;
+          const end = start + state.pageSize;
+          const pageItems = list.slice(start, end);
+
+          tbody.innerHTML = '';
+          pageItems.forEach((u, idx) => {
+            const tr = document.createElement('tr');
+            tr.className = idx % 2 === 0 ? 'bg-white hover:bg-violet-50' : 'bg-gray-50 hover:bg-violet-50';
+            tr.innerHTML = `
+              <td class="px-3 py-2">${u.name}</td>
+              <td class="px-3 py-2">${u.email}</td>
+              <td class="px-3 py-2">${u.role}</td>
+              <td class="px-3 py-2">${u.status}</td>
+              <td class="px-3 py-2 text-right space-x-2">
+                <button class="text-blue-600 hover:underline" data-edit="${u.id}">Editar</button>
+                <button class="text-red-600 hover:underline" data-del="${u.id}">Eliminar</button>
+              </td>`;
+            tbody.appendChild(tr);
+          });
+
+          pageInfo.textContent = `Página ${state.page} de ${totalPages}`;
+          rowsInfo.textContent = `‒ Mostrando ${Math.min(end, total)} de ${total}`;
+          prevBtn.disabled = state.page === 1;
+          nextBtn.disabled = state.page === totalPages;
+        }
+
+        function openUserForm(current=null) {
+          const formNode = document.getElementById('userFormTemplate').content.firstElementChild.cloneNode(true);
+          const form = formNode;
+          if (current) {
+            form.name.value = current.name;
+            form.email.value = current.email;
+            form.role.value = current.role;
+            form.status.value = current.status;
+          }
+          const modalInner = openModal(current ? 'Editar usuario' : 'Añadir usuario', formNode);
+          form.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const data = Object.fromEntries(new FormData(form).entries());
+            if (current) Object.assign(current, data);
+            else users.push({ id: crypto.randomUUID(), ...data });
+            saveUsers(users);
+            modalInner.remove();
+            document.body.classList.remove('modal-open');
+            // Recalcular página (si la búsqueda está activa, reubicamos en la última)
+            draw(); showToast('Cambios guardados');
+          });
+        }
+
+        // Listeners
+        search.addEventListener('input', () => { state.query = search.value; state.page = 1; draw(); });
+        rowsPerPageSel.addEventListener('change', () => { state.pageSize = Number(rowsPerPageSel.value); state.page = 1; draw(); });
+        prevBtn.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); draw(); });
+        nextBtn.addEventListener('click', () => {
+          const totalPages = Math.max(1, Math.ceil(getFiltered().length / state.pageSize));
+          state.page = Math.min(totalPages, state.page + 1); draw();
+        });
+        addBtn.addEventListener('click', () => openUserForm());
+        tbody.addEventListener('click', (e) => {
+          const idEdit = e.target.dataset.edit;
+          const idDel = e.target.dataset.del;
+          if (idEdit) {
+            const current = users.find(u => u.id === idEdit);
+            openUserForm(current);
+          }
+          if (idDel) {
+            users = users.filter(u => u.id !== idDel);
+            saveUsers(users); // si borramos el último de la página, retrocede una página
+            const totalPages = Math.max(1, Math.ceil(getFiltered().length / state.pageSize));
+            if (state.page > totalPages) state.page = totalPages;
+            draw(); showToast('Usuario eliminado');
+          }
+        });
+
+        draw();
+        openModal('Gestión de usuarios', node);
+      }
+
+      // ------- Reportes NOM-035 -------
+      function renderReportsModal() {
+        const node = document.getElementById('reportsTemplate').content.firstElementChild.cloneNode(true);
+        const periodSel = node.querySelector('#reportPeriod');
+        const fmtSel = node.querySelector('#reportFormat');
+        const genBtn = node.querySelector('#generateReportBtn');
+        const preview = node.querySelector('#reportPreview');
+
+        function buildPreview() {
+          const totalSes = apiData.conversationalPathsUsage.data.reduce((a,b)=>a+b,0);
+          preview.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+              <div><span class="text-gray-500">Usuarios activos:</span> <strong>${apiData.kpis.activeUsers}</strong></div>
+              <div><span class="text-gray-500">Engagement:</span> <strong>${apiData.kpis.engagementRate}%</strong></div>
+              <div><span class="text-gray-500">Ánimo general:</span> <strong>${apiData.kpis.moodTrend === 'positive' ? 'Positiva' : 'Estable'}</strong></div>
+              <div><span class="text-gray-500">Riesgo psicosocial:</span> <strong>${apiData.kpis.riskLevel}</strong></div>
+              <div class="sm:col-span-2"><span class="text-gray-500">Sesiones por camino:</span>
+                <ul class="list-disc ml-6 mt-1">
+                  ${apiData.conversationalPathsUsage.labels.map((l,i)=>`<li>${l}: <strong>${apiData.conversationalPathsUsage.data[i]}</strong></li>`).join('')}
+                </ul>
+              </div>
+              <div class="sm:col-span-2"><span class="text-gray-500">Total sesiones registradas:</span> <strong>${totalSes}</strong></div>
+            </div>
+          `;
+        }
+        buildPreview();
+
+        genBtn.addEventListener('click', () => {
+          const period = periodSel.value;
+          const rows = [];
+          rows.push({ seccion:'KPI', clave:'usuarios_activos', valor: apiData.kpis.activeUsers, periodo: period });
+          rows.push({ seccion:'KPI', clave:'engagement', valor: `${apiData.kpis.engagementRate}%`, periodo: period });
+          rows.push({ seccion:'KPI', clave:'animo', valor: apiData.kpis.moodTrend, periodo: period });
+          rows.push({ seccion:'KPI', clave:'riesgo_psicosocial', valor: apiData.kpis.riskLevel, periodo: period });
+          apiData.conversationalPathsUsage.labels.forEach((l,i)=>{
+            rows.push({ seccion:'camino', clave:l, valor: apiData.conversationalPathsUsage.data[i], periodo: period });
+          });
+          const fname = `reporte_nom035_${period}_${new Date().toISOString().slice(0,10)}.csv`;
+          csvDownload(fname, rows);
+          showToast('Reporte generado');
+        });
+
+        openModal('Reportes NOM-035', node);
+      }
+
+      // ------- Quiz Diagnóstico -------
+      function renderQuizModal() {
+        const node = document.getElementById('quizTemplate').content.firstElementChild.cloneNode(true);
+        const cfg = loadQuizCfg();
+
+        const chk = node.querySelector('#quizActive');
+        const min = node.querySelector('#quizMinResponses');
+        const wel = node.querySelector('#quizWelcome');
+        chk.checked = !!cfg.active; min.value = cfg.min; wel.value = cfg.welcome;
+
+        const saveBtn = node.querySelector('#saveQuizBtn');
+        saveBtn.addEventListener('click', () => { saveQuizCfg({ active: chk.checked, min: Number(min.value||1), welcome: wel.value }); showToast('Configuración guardada'); });
+
+        const ctx = node.querySelector('#quizResultsChart').getContext('2d');
+        const labels = ['Clima', 'Carga', 'Control', 'Apoyo', 'Reconocimiento', 'Crecimiento'];
+        const data = labels.map(()=> +(6 + Math.random()*3).toFixed(1));
+        quizChart?.destroy();
+        quizChart = new Chart(ctx, {
+          type: 'radar',
+          data: { labels, datasets: [{ label:'Promedios', data, fill:true, backgroundColor:'rgba(99,102,241,0.15)', borderColor:'#6366F1', pointBackgroundColor:'#6366F1' }] },
+          options: { responsive:true, scales:{ r:{ suggestedMin:0, suggestedMax:10, ticks:{ stepSize:2 } } }, plugins:{ legend:{ display:false } } }
+        });
+
+        openModal('Quiz diagnóstico', node);
+      }
+
+      // ------- Export uso herramientas -------
+      function exportToolsCsv() {
+        const rows = apiData.toolUsage.labels.map((label, i)=> ({ herramienta: label, interacciones: apiData.toolUsage.data[i] }));
+        csvDownload(`uso_herramientas_${new Date().toISOString().slice(0,10)}.csv`, rows);
+      }
+
+      // ------- Eventos toolbar / acciones -------
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        apiData = structuredClone(apiData);
+        apiData.kpis.activeUsers += Math.round((Math.random()*4)-2);
+        apiData.kpis.engagementRate = Math.max(50, Math.min(100, apiData.kpis.engagementRate + Math.round((Math.random()*4)-2)));
+        apiData.moodTrendData.data = apiData.moodTrendData.data.map(v => +(v + ((Math.random()*0.2)-0.1)).toFixed(1));
+        updateKpis(); renderCharts(); renderConversationalPathsChart(); renderWordCloud();
+        showToast('Datos actualizados');
+      });
+
+      document.getElementById('exportToolsBtn').addEventListener('click', exportToolsCsv);
+
+      document.getElementById('periodFilter').addEventListener('change', (e) => {
+        apiData = getApiData(e.target.value);
+        updateKpis(); renderCharts(); renderConversationalPathsChart(); renderWordCloud();
+      });
+
+      // Botones de acciones rápidas
+      document.getElementById('manage-users-btn').addEventListener('click', renderUsersModal);
+      document.getElementById('view-reports-btn').addEventListener('click', renderReportsModal);
+      document.getElementById('configure-quiz-btn').addEventListener('click', renderQuizModal);
+
+      // ------- Inicialización -------
+      updateKpis();
+      renderCharts();
+      renderConversationalPathsChart();
+      renderWordCloud();
+    });
+  </script>
+</body>
+</html>

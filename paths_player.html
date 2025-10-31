@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violetta - Caminos Conversacionales</title>
+    <!-- Usando Tailwind CSS desde CDN (versión ligera) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .message-bubble-violetta {
+            background-color: #F3E8FF;
+            color: #3730A3;
+            border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+            min-height: 1.5rem;
+            display: inline-block; /* Para que se ajuste al texto tipeado */
+        }
+        .message-bubble-user {
+            background-color: #FFFFFF;
+            color: #1E293B;
+            border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .option-button { /* Para el menú de selección de camino */
+            background-color: #FFFFFF;
+            color: #4C1D95;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .option-button:hover {
+            background-color: #F8FAFC;
+        }
+        .fadeInUp {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Contenedor de "Ventana" -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden h-[90vh]">
+
+        <!-- Encabezado -->
+        <header class="bg-violet-600 text-white shadow-md p-4 flex items-center justify-between z-10">
+            <div class="flex items-center gap-3">
+                <img src="https://placehold.co/40x40/FFFFFF/9333EA?text=V" alt="Avatar" class="w-10 h-10 rounded-full">
+                <div>
+                    <h1 class="text-xl font-bold">Violetta Chat</h1>
+                    <p class="text-xs text-violet-200">En línea</p>
+                </div>
+            </div>
+            <a href="./collaborator_dashboard.html" class="text-violet-200 hover:text-white">
+                <i data-lucide="x" class="w-7 h-7"></i>
+            </a>
+        </header>
+
+        <!-- Área del Chat -->
+        <div id="message-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+            <!-- Los mensajes del chat se agregarán aquí dinámicamente -->
+        </div>
+
+        <!-- Área de Opciones -->
+        <div id="input-container" class="bg-white p-4 shadow-inner border-t border-gray-200 min-h-[100px] flex items-center justify-center">
+            <!-- Los botones de opciones se agregarán aquí dinámicamente -->
+            <p class="text-center text-gray-400 text-sm">Cargando...</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- INICIALIZACIÓN DE ICONOS (MOVIDA AFUERA) ---
+        // Esperamos a que la librería se cargue antes de llamarla
+        function initIcons() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            } else {
+                console.warn("Lucide library not ready, retrying...");
+                setTimeout(initIcons, 100); // Reintentar
+            }
+        }
+        initIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const chatWindow = document.getElementById('message-container');
+            const chatOptions = document.getElementById('input-container');
+            
+            const TYPING_SPEED = 30; // Un poco más rápido
+            const STORAGE_KEY = 'VIOLETTA_PATHS_B2B'; // La misma clave que el editor
+            
+            let allPathsData = [];
+            let currentPathSteps = [];
+            let currentStepIndex = 0;
+            let isBotTyping = false; // Para evitar clics duplicados
+
+            // --- Lógica de Carga ---
+            function loadPathsFromStorage() {
+                const storedPaths = localStorage.getItem(STORAGE_KEY);
+                if (storedPaths) {
+                    allPathsData = JSON.parse(storedPaths);
+                    return true;
+                }
+                return false;
+            }
+
+            // --- Lógica de Tipeo ---
+            function typeMessage(element, text) {
+                return new Promise((resolve) => {
+                    let i = 0;
+                    element.innerHTML = ''; // Limpiar antes de tipear
+                    const interval = setInterval(() => {
+                        if (i < text.length) {
+                            element.innerHTML += text.charAt(i);
+                            i++;
+                            chatWindow.scrollTop = chatWindow.scrollHeight;
+                        } else {
+                            clearInterval(interval);
+                            resolve(); 
+                        }
+                    }, TYPING_SPEED);
+                });
+            }
+
+            // --- Lógica de Renderizado ---
+
+            // 1. Muestra el menú de selección de caminos
+            async function showPathMenu() {
+                chatOptions.innerHTML = ''; 
+                isBotTyping = true;
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+                const greetingEl = document.createElement('div');
+                greetingEl.className = 'w-full flex justify-start fadeInUp'; 
+                greetingEl.innerHTML = `<div class="message-bubble-violetta p-3 max-w-xs md:max-w-md"></div>`;
+                chatWindow.appendChild(greetingEl);
+                await typeMessage(greetingEl.querySelector('.message-bubble-violetta'), "Hola. ¿Sobre qué tema te gustaría que platiquemos hoy?");
+
+                // Mostrar opciones
+                await new Promise(resolve => setTimeout(resolve, 800));
+                const optionsWrapper = document.createElement('div');
+                optionsWrapper.className = 'flex flex-col gap-3 justify-center fadeInUp w-full'; // Vertical
+                
+                allPathsData.forEach(path => {
+                    const button = document.createElement('button');
+                    button.dataset.pathId = path.id;
+                    button.className = 'option-button font-medium py-3 px-4 rounded-lg flex justify-between items-center w-full';
+                    button.innerHTML = `
+                        <span>${path.title}</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    `;
+                    optionsWrapper.appendChild(button);
+                });
+                chatOptions.appendChild(optionsWrapper);
+                initIcons(); // Re-renderizar iconos
+                isBotTyping = false;
+            }
+
+            // 2. Inicia un camino seleccionado
+            function startPath(pathId) {
+                if (isBotTyping) return; // No hacer nada si el bot está escribiendo
+                isBotTyping = true;
+
+                const path = allPathsData.find(p => p.id === pathId);
+                if (!path) {
+                    console.error('Camino no encontrado');
+                    isBotTyping = false;
+                    return;
+                }
+
+                currentPathSteps = path.steps;
+                currentStepIndex = 0;
+                chatOptions.innerHTML = '<p class="text-center text-gray-400 text-sm animate-pulse">Violetta está escribiendo...</p>';
+                
+                // Mostrar el título del camino seleccionado como respuesta del "usuario"
+                const userMessageEl = document.createElement('div');
+                userMessageEl.className = 'w-full flex justify-end fadeInUp';
+                userMessageEl.innerHTML = `
+                    <div class="message-bubble-user p-3 max-w-xs md:max-w-md">
+                        ${path.title}
+                    </div>
+                `;
+                chatWindow.appendChild(userMessageEl);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                setTimeout(renderNextStep, 1500);
+            }
+
+            // 3. Renderiza el siguiente paso (lineal)
+            async function renderNextStep() {
+                if (currentStepIndex >= currentPathSteps.length) {
+                    // Se acabó el camino
+                    isBotTyping = true;
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+                    const endEl = document.createElement('div');
+                    endEl.className = 'w-full flex justify-start fadeInUp'; 
+                    endEl.innerHTML = `<div class="message-bubble-violetta p-3 max-w-xs md:max-w-md"></div>`;
+                    chatWindow.appendChild(endEl);
+                    await typeMessage(endEl.querySelector('.message-bubble-violetta'), "Espero que esto te haya sido útil. ¿Quieres explorar otro tema?");
+                    
+                    // Volver a mostrar el menú
+                    showPathMenu(); // Esto reiniciará isBotTyping a false
+                    return;
+                }
+
+                const step = currentPathSteps[currentStepIndex];
+                currentStepIndex++;
+                isBotTyping = true;
+
+                await new Promise(resolve => setTimeout(resolve, 1200));
+
+                // Mostrar el mensaje/pregunta/enlace del bot
+                const messageEl = document.createElement('div');
+                messageEl.className = 'w-full flex justify-start fadeInUp'; 
+                
+                if (step.type === 'link') {
+                    // Es un enlace, lo mostramos como un botón-mensaje
+                    messageEl.innerHTML = `
+                        <a href="${step.content}" target="_blank" rel="noopener noreferrer" class="message-bubble-violetta p-3 max-w-xs md:max-w-md font-medium hover:bg-violet-200 transition-colors inline-flex items-center gap-2">
+                            ${step.content} <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    `;
+                    chatWindow.appendChild(messageEl);
+                    initIcons();
+                } else {
+                    // Es un mensaje o un prompt, lo "tipeamos"
+                    messageEl.innerHTML = `<div class="message-bubble-violetta p-3 max-w-xs md:max-w-md"></div>`;
+                    chatWindow.appendChild(messageEl);
+                    await typeMessage(messageEl.querySelector('.message-bubble-violetta'), step.content);
+                }
+
+                // Si era un prompt (pregunta), esperamos una respuesta (simulada)
+                if (step.type === 'prompt') {
+                    // En este prototipo simple, solo seguimos al siguiente paso
+                    // (En un chat real, aquí mostraríamos un input de texto)
+                    chatOptions.innerHTML = '<p class="text-center text-gray-400 text-sm">Respondiendo (simulado)...</gip>';
+                    setTimeout(renderNextStep, 2000); // Simular tiempo de respuesta
+                } else {
+                    // Si era mensaje o link, solo continuamos
+                    chatOptions.innerHTML = '<p class="text-center text-gray-400 text-sm animate-pulse">Violetta está escribiendo...</p>';
+                    setTimeout(renderNextStep, 1500);
+                }
+            }
+
+
+            // --- Event Listeners ---
+            chatOptions.addEventListener('click', (e) => {
+                const targetButton = e.target.closest('button');
+                if (targetButton && targetButton.dataset.pathId) {
+                    // El usuario seleccionó un CAMINO del menú
+                    startPath(targetButton.dataset.pathId);
+                }
+            });
+
+            // --- INICIALIZACIÓN ---
+            if (loadPathsFromStorage()) {
+                showPathMenu();
+            } else {
+                chatWindow.innerHTML = '<p class="text-center text-red-500 font-medium p-4">Error: No se encontraron datos.</p><p class="text-center text-gray-600 px-4">Asegúrate de configurar los caminos en el <code class="bg-gray-200 px-1 rounded">paths_editor.html</code> primero.</p>';
+                chatOptions.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>
+

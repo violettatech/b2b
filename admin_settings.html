@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Admin Violetta</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Estilo para el input de archivo */
+        input[type="file"]::file-selector-button {
+            margin-right: 1rem;
+            border: none;
+            background: #f1f5f9; /* bg-slate-100 */
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem; /* rounded-lg */
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        input[type="file"]::file-selector-button:hover {
+            background: #e2e8f0; /* bg-slate-200 */
+        }
+
+        /* Estilos para los Toggles */
+        .toggle-bg-on { background-color: #7c3aed; /* violet-600 */ }
+        .toggle-bg-off { background-color: #e5e7eb; /* gray-200 */ }
+        .toggle-translate-on { transform: translateX(1.25rem); /* translate-x-5 */ }
+        .toggle-translate-off { transform: translateX(0); }
+
+        /* --- NUEVOS ESTILOS PARA LAS PESTAÑAS --- */
+        .tab-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: #6d28d9; /* text-violet-700 */
+            background-color: #f5f3ff; /* bg-violet-50 */
+            font-weight: 600;
+        }
+        .tab-button:not(.active) {
+            color: #4b5563; /* text-gray-600 */
+        }
+        .tab-button:not(.active):hover {
+            background-color: #f9fafb; /* bg-gray-50 */
+            color: #111827; /* text-gray-900 */
+        }
+
+        /* Ocultar paneles de pestañas por defecto */
+        .tab-panel {
+            display: none;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Encabezado con enlace de regreso -->
+        <header class="mb-8">
+            <a href="./admin_dashboard.html" class="inline-flex items-center text-sm font-medium text-violet-600 hover:text-violet-800 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+                Regresar al Panel
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800 mt-2">Configuración de la Cuenta</h1>
+            <p class="text-gray-600">Gestiona tu perfil, seguridad, notificaciones e integraciones.</p>
+        </header>
+
+        <!-- --- NAVEGACIÓN DE PESTAÑAS --- -->
+        <nav class="mb-8 border-b border-gray-200">
+            <div class="-mb-px flex space-x-4" aria-label="Tabs">
+                <button class="tab-button active inline-flex items-center gap-2 px-4 py-3 rounded-t-lg border-b-2 border-transparent text-sm" id="tab-perfil" data-target="panel-perfil">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                    Perfil
+                </button>
+                <button class="tab-button inline-flex items-center gap-2 px-4 py-3 rounded-t-lg border-b-2 border-transparent text-sm" id="tab-seguridad" data-target="panel-seguridad">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    Seguridad
+                </button>
+                <button class="tab-button inline-flex items-center gap-2 px-4 py-3 rounded-t-lg border-b-2 border-transparent text-sm" id="tab-notificaciones" data-target="panel-notificaciones">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    Notificaciones
+                </button>
+                <button class="tab-button inline-flex items-center gap-2 px-4 py-3 rounded-t-lg border-b-2 border-transparent text-sm" id="tab-integraciones" data-target="panel-integraciones">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    Integraciones
+                </button>
+            </div>
+        </nav>
+
+        <!-- --- CONTENIDO DE LAS PESTAÑAS --- -->
+        <div>
+            <!-- Panel 1: Perfil (Contenido existente) -->
+            <div id="panel-perfil" class="tab-panel" style="display: block;">
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-6">Perfil de Administradora</h2>
+                    <form id="profile-form" class="space-y-6">
+                        <!-- Foto de Perfil -->
+                        <div class="flex items-center space-x-4">
+                            <img class="w-16 h-16 rounded-full object-cover" src="https://placehold.co/100x100/e9d5ff/6d28d9?text=Admin" alt="Foto de perfil actual">
+                            <div>
+                                <label for="profile-picture" class="block text-sm font-medium text-gray-700">Actualizar foto de perfil</label>
+                                <input id="profile-picture" name="profile-picture" type="file" class="block w-full text-sm text-gray-500 file:text-sm file:font-medium file:text-violet-700">
+                            </div>
+                        </div>
+                        <!-- Nombre Completo -->
+                        <div>
+                            <label for="full-name" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                            <input type="text" id="full-name" name="full-name" value="Administradora Violetta" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                        <!-- Correo Electrónico -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+                            <input type="email" id="email" name="email" value="admin@empresa.com" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Panel 2: Seguridad (Contenido existente) -->
+            <div id="panel-seguridad" class="tab-panel">
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-6">Seguridad y Contraseña</h2>
+                    <form id="security-form" class="space-y-6">
+                        <!-- Contraseña Actual -->
+                        <div>
+                            <label for="current-password" class="block text-sm font-medium text-gray-700">Contraseña Actual</label>
+                            <input type="password" id="current-password" name="current-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                        <!-- Nueva Contraseña -->
+                        <div>
+                            <label for="new-password" class="block text-sm font-medium text-gray-700">Nueva Contraseña</label>
+                            <input type="password" id="new-password" name="new-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                        <!-- Confirmar Nueva Contraseña -->
+                        <div>
+                            <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirmar Nueva Contraseña</label>
+                            <input type="password" id="confirm-password" name="confirm-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                        <!-- 2FA -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <label for="2fa-toggle" class="block text-sm font-medium text-gray-900">Autenticación de Dos Factores (2FA)</label>
+                                    <p class="text-xs text-gray-500">Añade una capa extra de seguridad a tu cuenta.</p>
+                                </div>
+                                <button type="button" id="2fa-toggle" class="toggle-bg-off relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2" role="switch" aria-checked="false">
+                                    <span class="toggle-translate-off pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                                </button>
+                            </div>
+                            <div id="2fa-setup" class="hidden mt-4 p-4 bg-gray-50 rounded-lg">
+                                <p class="text-sm text-gray-700 mb-2">Escanea este código QR con tu app de autenticación:</p>
+                                <img src="https://placehold.co/150x150/ffffff/000000?text=QR+Code" alt="Código QR de 2FA" class="mx-auto">
+                                <input type="text" placeholder="Ingresa el código de 6 dígitos" class="mt-4 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                            </div>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Panel 3: Notificaciones (Contenido existente) -->
+            <div id="panel-notificaciones" class="tab-panel">
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-6">Gestión de Notificaciones</h2>
+                    <form id="notifications-form" class="space-y-5">
+                        <!-- Opción 1 -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label for="notif-quiz-toggle" class="block text-sm font-medium text-gray-900">Nuevas respuestas del Quiz</label>
+                                <p class="text-xs text-gray-500">Avisarme por correo cuando una colaboradora complete el quiz.</p>
+                            </div>
+                            <button type="button" id="notif-quiz-toggle" class="toggle-bg-on relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2" role="switch" aria-checked="true">
+                                <span class="toggle-translate-on pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                            </button>
+                        </div>
+                        <!-- Opción 2 -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label for="notif-summary-toggle" class="block text-sm font-medium text-gray-900">Resumen Semanal</label>
+                                <p class="text-xs text-gray-500">Enviarme un resumen semanal del uso de los Caminos B2B.</p>
+                            </div>
+                            <button type="button" id="notif-summary-toggle" class="toggle-bg-on relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2" role="switch" aria-checked="true">
+                                <span class="toggle-translate-on pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                            </button>
+                        </div>
+                        <!-- Opción 3 -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label for="notif-risk-toggle" class="block text-sm font-medium text-gray-900">Alertas de Riesgo</label>
+                                <p class="text-xs text-gray-500">Notificarme sobre temas de "alto riesgo" detectados.</p>
+                            </div>
+                            <button type="button" id="notif-risk-toggle" class="toggle-bg-off relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2" role="switch" aria-checked="false">
+                                <span class="toggle-translate-off pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- --- Panel 4: INTEGRACIONES (¡NUEVO!) --- -->
+            <div id="panel-integraciones" class="tab-panel">
+                <!-- Tarjeta 1: API de Violetta -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200 mb-8">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-2">Acceso a la API de Violetta</h2>
+                    <p class="text-sm text-gray-500 mb-6">Genera tokens de API para conectar tus herramientas externas con los datos de Violetta (ej. reportes, usuarios).</p>
+                    
+                    <div class="space-y-4">
+                        <label for="api-token" class="block text-sm font-medium text-gray-700">Tu Token de API</label>
+                        <div class="flex gap-3">
+                            <input type="text" id="api-token" readonly value="vk_prod_xxxxxxxxxxxx_xxxx_1a2b" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm bg-gray-50 text-gray-500 sm:text-sm cursor-not-allowed">
+                            <button id="copy-token-btn" class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                <i data-lucide="copy" class="w-4 h-4 mr-2"></i>Copiar
+                            </button>
+                        </div>
+                        <button id="generate-token-btn" class="px-4 py-2 text-sm font-medium text-violet-700 bg-violet-100 rounded-lg hover:bg-violet-200">
+                            Generar Nuevo Token
+                        </button>
+                        <span id="copy-success" class="text-sm text-green-600 hidden ml-4">¡Copiado!</span>
+                    </div>
+                </section>
+
+                <!-- Tarjeta 2: OpenAI (BYOK) -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200 mb-8">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-2">Conecta tu Llave de OpenAI (BYOK)</h2>
+                    <p class="text-sm text-gray-500 mb-6">Si tienes tu propia llave de API de OpenAI, puedes conectarla aquí para usar tus propios modelos o límites.</p>
+                    <form id="openai-form" class="space-y-4">
+                        <div>
+                            <label for="openai-key" class="block text-sm font-medium text-gray-700">OpenAI API Key (SK-...)</label>
+                            <input type="password" id="openai-key" name="openai-key" value="sk-xxxxxxxxxxxxxxxxxx" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Tarjeta 3: Conexiones de Apps -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-6">Conexiones de Aplicaciones</h2>
+                    <ul class="space-y-4">
+                        <!-- Slack -->
+                        <li class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <img src="https://placehold.co/40x40/ffffff/000000?text=Slack" alt="Slack Logo" class="w-10 h-10">
+                                <div>
+                                    <h3 class="text-base font-medium text-gray-900">Slack</h3>
+                                    <p class="text-sm text-gray-500">Envía notificaciones a canales de Slack.</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">
+                                Conectar
+                            </button>
+                        </li>
+                        <!-- Google Calendar -->
+                        <li class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <img src="https://placehold.co/40x40/ffffff/000000?text=GCal" alt="Google Calendar Logo" class="w-10 h-10">
+                                <div>
+                                    <h3 class="text-base font-medium text-gray-900">Google Calendar</h3>
+                                    <p class="text-sm text-gray-500">Sincroniza eventos o recordatorios.</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">
+                                Conectar
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+        </div>
+
+        <!-- Botones de Acción (Comunes) -->
+        <footer class="flex justify-between items-center mt-10">
+            <button id="logout-button" class="px-5 py-2.5 text-sm font-medium text-red-600 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100">
+                Cerrar Sesión
+            </button>
+            <button id="save-changes-btn" class="px-5 py-2.5 text-sm font-medium text-white bg-violet-600 rounded-lg shadow-sm hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500">
+                Guardar Cambios
+            </button>
+        </footer>
+        
+        <!-- Elemento de texto para la función de copiar -->
+        <textarea id="copy-helper" style="position: absolute; left: -9999px;"></textarea>
+    </div>
+
+    <script>
+        // --- Script de inicialización de iconos Lucide (con Poller) ---
+        window.addEventListener('load', () => {
+            function initLucideIcons(retries = 20) {
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                } else if (retries > 0) {
+                    setTimeout(() => initLucideIcons(retries - 1), 100);
+                } else {
+                    console.error("Failed to load Lucide icons after 20 retries.");
+                }
+            }
+            initLucideIcons();
+
+            // --- ¡NUEVA LÓGICA DE PESTAÑAS! ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Obtener el ID del panel objetivo
+                    const targetPanelId = button.getAttribute('data-target');
+
+                    // Quitar 'active' de todos los botones
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    // Añadir 'active' al botón clickeado
+                    button.classList.add('active');
+
+                    // Ocultar todos los paneles
+                    tabPanels.forEach(panel => panel.style.display = 'none');
+                    // Mostrar el panel objetivo
+                    document.getElementById(targetPanelId).style.display = 'block';
+
+                    // Volver a cargar iconos por si hay nuevos en la pestaña
+                    initLucideIcons(5); 
+                });
+            });
+
+
+            // --- Lógica de Toggles (Existente) ---
+            function setupToggle(buttonId) {
+                const toggleBtn = document.getElementById(buttonId);
+                if (!toggleBtn) return;
+
+                const toggleSpan = toggleBtn.querySelector('span');
+                const setupDiv = document.getElementById('2fa-setup'); // Específico para 2FA
+
+                toggleBtn.addEventListener('click', () => {
+                    const isChecked = toggleBtn.getAttribute('aria-checked') === 'true';
+                    
+                    // Invertir estado
+                    toggleBtn.setAttribute('aria-checked', !isChecked);
+                    
+                    // Mover el círculo
+                    toggleSpan.classList.toggle('toggle-translate-on');
+                    toggleSpan.classList.toggle('toggle-translate-off');
+                    
+                    // Cambiar el fondo
+                    toggleBtn.classList.toggle('toggle-bg-on');
+                    toggleBtn.classList.toggle('toggle-bg-off');
+
+                    // Lógica específica para mostrar/ocultar el QR de 2FA
+                    if (buttonId === '2fa-toggle' && setupDiv) {
+                        if (!isChecked) {
+                            setupDiv.style.display = 'block';
+                        } else {
+                            setupDiv.style.display = 'none';
+                        }
+                    }
+                });
+            }
+            setupToggle('2fa-toggle');
+            setupToggle('notif-quiz-toggle');
+            setupToggle('notif-summary-toggle');
+            setupToggle('notif-risk-toggle');
+
+            // --- Lógica de Botones (Existente y Nueva) ---
+            const saveButton = document.getElementById('save-changes-btn');
+            saveButton?.addEventListener('click', () => {
+                saveButton.textContent = 'Guardando...';
+                setTimeout(() => {
+                    saveButton.textContent = 'Guardar Cambios';
+                }, 1500);
+            });
+
+            const logoutButton = document.getElementById('logout-button');
+            logoutButton?.addEventListener('click', () => {
+                console.log("Cierre de sesión simulado.");
+            });
+
+            // --- ¡NUEVA LÓGICA PARA GENERAR/COPIAR API KEY! ---
+            const generateTokenBtn = document.getElementById('generate-token-btn');
+            const copyTokenBtn = document.getElementById('copy-token-btn');
+            const apiTokenInput = document.getElementById('api-token');
+            const copySuccessMsg = document.getElementById('copy-success');
+            const copyHelper = document.getElementById('copy-helper');
+
+            generateTokenBtn?.addEventListener('click', () => {
+                // Simular generación de nuevo token
+                generateTokenBtn.textContent = 'Generando...';
+                setTimeout(() => {
+                    const newToken = 'vk_prod_' + Math.random().toString(36).substring(2, 10) + '_xxxx_' + Math.random().toString(36).substring(2, 6);
+                    if (apiTokenInput) apiTokenInput.value = newToken;
+                    generateTokenBtn.textContent = 'Generar Nuevo Token';
+                }, 1000);
+            });
+
+            copyTokenBtn?.addEventListener('click', () => {
+                if (!apiTokenInput || !copyHelper) return;
+
+                // Usar el helper de textarea para copiar, es más robusto
+                copyHelper.value = apiTokenInput.value;
+                copyHelper.select();
+                try {
+                    document.execCommand('copy');
+                    
+                    // Mostrar mensaje de éxito
+                    if(copySuccessMsg) copySuccessMsg.style.display = 'inline';
+                    setTimeout(() => {
+                        if(copySuccessMsg) copySuccessMsg.style.display = 'none';
+                    }, 2000);
+
+                } catch (err) {
+                    console.error('Error al copiar el token: ', err);
+                }
+                // Limpiar selección
+                window.getSelection()?.removeAllRanges();
+            });
+        });
+    </script>
+
+</body>
+</html>
+

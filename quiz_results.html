@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados del Quiz Diagnóstico</title>
+    <!-- Cargamos Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargamos Chart.js para los gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Cargamos Lucide Icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        /* Estilos para ocultar el contenido principal hasta que se procesen los datos */
+        #mainContent.loading {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <!-- Contenedor Principal -->
+    <div class="container mx-auto p-6 lg:p-12">
+
+        <!-- Encabezado con botón de regreso -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Resultados del Quiz Diagnóstico</h1>
+                <p class="text-gray-600">Análisis agregado de las respuestas de las colaboradoras.</p>
+            </div>
+            <a href="./admin_dashboard.html" class="flex items-center text-violet-600 hover:text-violet-800 transition-colors">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Volver al Panel
+            </a>
+        </header>
+
+        <!-- Mensaje de "Sin Respuestas" (Oculto por defecto) -->
+        <section id="noDataMessage" class="hidden bg-white p-8 rounded-2xl shadow-md border border-gray-200 text-center">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Aún no hay respuestas</h2>
+            <p class="text-gray-600">No se han encontrado respuestas de colaboradoras para el quiz diagnóstico.</p>
+            <p class="text-gray-500 mt-2">Una vez que las colaboradoras completen el quiz, los resultados aparecerán aquí.</p>
+        </section>
+
+        <!-- Contenido Principal (Gráficos y Tablas) -->
+        <div id="mainContent" class="loading">
+            <!-- Resumen General (Tarjetas) -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Participantes -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Participantes</h2>
+                    <p class="text-3xl font-bold text-violet-600">
+                        <span id="kpi-participantes">0</span> / <span id="kpi-total-usuarios">0</span>
+                    </p>
+                    <p id="kpi-participacion-porcentaje" class="text-xs text-gray-400">0% de participación</p>
+                </div>
+                <!-- Puntuación General -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Puntuación General (Prom.)</h2>
+                    <p id="kpi-puntuacion-general" class="text-3xl font-bold text-blue-600">0.0 / 5.0</p>
+                    <p class="text-xs text-gray-400">Promedio de todas las respuestas</p>
+                </div>
+                <!-- Constructo más bajo -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h2 class="text-sm font-medium text-gray-500 mb-1">Constructo con Menor Puntaje</h2>
+                    <p id="kpi-constructo-bajo-texto" class="text-2xl font-bold text-red-600">N/A</p>
+                    <p id="kpi-constructo-bajo-puntaje" class="text-xs text-gray-400">0.0 / 5.0 (Promedio)</p>
+                </div>
+            </section>
+
+            <!-- Sección de Gráficos -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Gráfico de Radar (Dimensiones) -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Puntuación por Dimensión</h3>
+                    <div class="h-80 w-full flex justify-center items-center">
+                        <canvas id="dimensionRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Barras (Constructos) -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Desglose por Constructo</h3>
+                    <div class="h-80 w-full">
+                        <canvas id="constructoBarChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabla de Preguntas Clave -->
+            <section class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                <h3 class="text-lg font-semibold text-gray-700 p-6 border-b border-gray-200">Preguntas Clave (Puntajes más bajos)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pregunta</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Constructo</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Puntaje Prom.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preguntasClaveContainer" class="divide-y divide-gray-200">
+                            <!-- Filas de preguntas clave se insertarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // --- Claves de Almacenamiento ---
+        const ANSWERS_KEY = 'violettaQuizAnswers';
+        const QUESTIONS_KEY = 'violettaAdminQuizQuestions';
+        const USERS_KEY = 'violettaAdminUsers';
+
+        // --- Instancias de Gráficos (para destruir y recrear) ---
+        let radarChartInstance = null;
+        let barChartInstance = null;
+        
+        // --- Funciones de Utilidad ---
+
+        /**
+         * Calcula el promedio de un array de números
+         */
+        function calculateAverage(arr) {
+            if (!arr || arr.length === 0) return 0;
+            const sum = arr.reduce((acc, val) => acc + val, 0);
+            return (sum / arr.length);
+        }
+
+        /**
+         * Agrupa un array de objetos por una clave
+         */
+        function groupBy(array, key) {
+            return array.reduce((result, currentValue) => {
+                (result[currentValue[key]] = result[currentValue[key]] || []).push(currentValue);
+                return result;
+            }, {});
+        }
+        
+        /**
+         * Genera un color aleatorio para los gráficos
+         */
+        function getRandomColor() {
+            const r = Math.floor(Math.random() * 200);
+            const g = Math.floor(Math.random() * 200);
+            const b = Math.floor(Math.random() * 200);
+            return `rgba(${r}, ${g}, ${b}, 0.7)`;
+        }
+
+        // --- Funciones de Procesamiento de Datos ---
+
+        /**
+         * Procesa los datos para los KPIs
+         */
+        function processKPIs(allResults, allAnswers, totalUsers, constructoData) {
+            const participantes = allResults.length;
+            const participacionPorcentaje = totalUsers > 0 ? ((participantes / totalUsers) * 100).toFixed(0) : 0;
+            
+            const puntuacionGeneral = calculateAverage(allAnswers.map(a => a.answerValue));
+            
+            const constructoMasBajo = constructoData.length > 0 ? constructoData.sort((a, b) => a.average - b.average)[0] : null;
+
+            document.getElementById('kpi-participantes').textContent = participantes;
+            document.getElementById('kpi-total-usuarios').textContent = totalUsers;
+            document.getElementById('kpi-participacion-porcentaje').textContent = `${participacionPorcentaje}% de participación`;
+            document.getElementById('kpi-puntuacion-general').textContent = `${puntuacionGeneral.toFixed(1)} / 5.0`;
+            
+            if (constructoMasBajo) {
+                document.getElementById('kpi-constructo-bajo-texto').textContent = constructoMasBajo.label;
+                document.getElementById('kpi-constructo-bajo-puntaje').textContent = `${constructoMasBajo.average.toFixed(1)} / 5.0 (Promedio)`;
+            }
+        }
+
+        /**
+         * Procesa datos para el gráfico de Radar (por Dimensión)
+         */
+        function processDataForRadar(allAnswers) {
+            const groupedByDimension = groupBy(allAnswers, 'dimension');
+            const labels = Object.keys(groupedByDimension);
+            const data = labels.map(dimension => {
+                const answers = groupedByDimension[dimension].map(a => a.answerValue);
+                return calculateAverage(answers);
+            });
+            return { labels, data };
+        }
+
+        /**
+         * Procesa datos para el gráfico de Barras (por Constructo)
+         */
+        function processDataForBars(allAnswers) {
+            const groupedByConstruct = groupBy(allAnswers, 'construct');
+            const labels = Object.keys(groupedByConstruct);
+            const data = labels.map(construct => {
+                const answers = groupedByConstruct[construct].map(a => a.answerValue);
+                return { label: construct, average: calculateAverage(answers) };
+            });
+            
+            // Ordenar de menor a mayor para la visualización
+            data.sort((a, b) => a.average - b.average);
+            
+            return data; // Devolvemos el array de {label, average}
+        }
+        
+        /**
+         * Procesa datos para la Tabla (por Pregunta)
+         */
+        function processDataForTable(allAnswers, allQuestions) {
+            const questionsMap = new Map(allQuestions.map(q => [q.id, { text: q.text, construct: q.construct }]));
+            const groupedByQuestion = groupBy(allAnswers, 'questionId');
+            
+            const data = Object.keys(groupedByQuestion).map(questionId => {
+                const answers = groupedByQuestion[questionId].map(a => a.answerValue);
+                const questionInfo = questionsMap.get(questionId);
+                return {
+                    text: questionInfo ? questionInfo.text : "Pregunta eliminada",
+                    construct: questionInfo ? questionInfo.construct : "N/A",
+                    average: calculateAverage(answers)
+                };
+            });
+
+            // Ordenar por puntaje más bajo y tomar las 5 peores
+            data.sort((a, b) => a.average - b.average);
+            return data.slice(0, 5);
+        }
+
+
+        // --- Funciones de Renderizado de Gráficos ---
+
+        /**
+         * Renderiza el gráfico de Radar
+         */
+        function renderRadarChart(radarData) {
+            const ctx = document.getElementById('dimensionRadarChart');
+            if (!ctx) return;
+            
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: radarData.labels,
+                    datasets: [{
+                        label: 'Puntuación Promedio',
+                        data: radarData.data,
+                        fill: true,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                        pointBorderColor: '#fff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            pointLabels: { font: { size: 14, weight: 'bold' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Renderiza el gráfico de Barras
+         */
+        function renderBarChart(barData) { // barData es [{label, average}]
+            const ctx = document.getElementById('constructoBarChart');
+            if (!ctx) return;
+            
+            if (barChartInstance) {
+                barChartInstance.destroy();
+            }
+
+            const labels = barData.map(d => d.label);
+            const data = barData.map(d => d.average);
+            // Color especial para el más bajo (que es el primero, ya que está ordenado)
+            const backgroundColors = data.map((d, index) => index === 0 ? 'rgba(239, 68, 68, 0.7)' : 'rgba(59, 130, 246, 0.7)');
+
+            barChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Puntuación Promedio',
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { beginAtZero: true, suggestedMax: 5 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Renderiza la tabla de Preguntas Clave
+         */
+        function renderPreguntasClave(tableData) { // tableData es [{text, construct, average}]
+            const container = document.getElementById('preguntasClaveContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (tableData.length === 0) {
+                 container.innerHTML = `<tr><td colspan="3" class="text-center p-6 text-gray-500">No hay datos de preguntas para mostrar.</td></tr>`;
+                 return;
+            }
+
+            tableData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                const puntajeFixed = item.average.toFixed(1);
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-normal">
+                        <div class="text-sm font-medium text-gray-900 max-w-md">${item.text}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                            ${item.construct}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-lg font-bold ${item.average < 3.5 ? 'text-red-600' : 'text-gray-800'}">
+                            ${puntajeFixed} / 5
+                        </span>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // --- Inicialización General ---
+        window.addEventListener('load', () => {
+            const noDataMessage = document.getElementById('noDataMessage');
+            const mainContent = document.getElementById('mainContent');
+
+            // Cargar todos los datos
+            const allResults = JSON.parse(localStorage.getItem(ANSWERS_KEY) || '[]');
+            const allQuestions = JSON.parse(localStorage.getItem(QUESTIONS_KEY) || '[]');
+            const totalUsers = (JSON.parse(localStorage.getItem(USERS_KEY) || '[]')).length;
+
+            // Comprobar si hay respuestas
+            if (allResults.length === 0) {
+                noDataMessage.classList.remove('hidden');
+                mainContent.classList.add('loading'); // loading = display: none
+                return;
+            }
+
+            // Si hay respuestas, mostrar contenido y procesar datos
+            noDataMessage.classList.add('hidden');
+            mainContent.classList.remove('loading');
+
+            // Consolidar todas las respuestas de todos los quizzes
+            const allAnswers = allResults.flatMap(result => result.answers);
+
+            if (allAnswers.length === 0) {
+                noDataMessage.classList.remove('hidden');
+                mainContent.classList.add('loading');
+                console.warn("Hay resultados de quiz, pero no contienen respuestas.");
+                return;
+            }
+
+            // Procesar datos para cada sección
+            const radarData = processDataForRadar(allAnswers);
+            const constructoData = processDataForBars(allAnswers); // [{label, average}, ...]
+            const tableData = processDataForTable(allAnswers, allQuestions);
+            
+            // Renderizar KPIs (necesita constructoData para el "más bajo")
+            processKPIs(allResults, allAnswers, totalUsers, constructoData);
+
+            // Renderizar gráficos y tablas
+            renderRadarChart(radarData);
+            renderBarChart(constructoData); // Pasamos los datos procesados
+            renderPreguntasClave(tableData);
+        });
+    </script>
+</body>
+</html>
+

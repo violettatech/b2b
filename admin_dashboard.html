@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Violetta</title>
+    <!-- Carga de Tailwind CSS (Versión ligera CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons (URL raíz recomendada) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Tipografía Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        
+        /* ... (Estilos de Modal, Dropdown y Tooltip sin cambios) ... */
+        .modal { transition: opacity 0.25s ease; }
+        .modal-content { transition: transform 0.25s ease; }
+        .modal-hidden { opacity: 0; pointer-events: none; }
+        .modal-visible { opacity: 1; pointer-events: auto; }
+        .modal-hidden .modal-content { transform: translateY(-20px); }
+        .modal-visible .modal-content { transform: translateY(0); }
+        select.custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%2Dxmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2Dwidth%3D%2220%22%2Dheight%3D%2220%22%2Dfill%3D%22none%22%2Dstroke%3D%22%236b7280%22%2Dstroke-linecap%3D%22round%22%2Dstroke-linejoin%3D%22round%22%2Dstroke-width%3D%221.5%22%2DviewBox%3D%220%2D0%2D24%2D24%22%3E%3Cpath%2Dd%3D%22m6%2D9%2D6%2D6%2D6-6%22%2F%3E%3C%2Fsvg%3E');
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.25em 1.25em;
+            padding-right: 2.5rem;
+        }
+
+        /* --- Estilo para Tooltips --- */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 220px;
+            background-color: #1f2937; /* bg-gray-800 */
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%; /* Posición encima del icono */
+            left: 50%;
+            margin-left: -110px; /* Centrar el tooltip */
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 0.75rem; /* text-xs */
+            font-weight: 400;
+            line-height: 1.4;
+            pointer-events: none;
+        }
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1f2937 transparent transparent transparent;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Encabezado y Botones de Ayuda/Configuración -->
+        <header class="flex justify-between items-center mb-8">
+            <!-- ... (código de encabezado sin cambios) ... -->
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Panel de Administración Violetta B2B</h1>
+                <p class="text-gray-600">Métricas de la plataforma Violetta para B2B</p>
+            </div>
+            <div class="flex space-x-2">
+                <button id="help-button" class="p-2 text-gray-500 bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-100 hover:text-violet-600 transition-colors">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+                <a href="./admin_settings.html" class="p-2 text-gray-500 bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-100 hover:text-violet-600 transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- --- KPIs Generales (Resumen Ejecutivo) --- -->
+        <header class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">KPIs Generales</h2>
+            <p class="text-gray-600">Resumen ejecutivo del estado de la plataforma.</p>
+        </header>
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <!-- Card 1: Colaboradoras Activas -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-1.5">
+                        <h2 class="text-sm font-medium text-gray-500">Colaboradoras Activas</h2>
+                        <div class="tooltip">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                            <span class="tooltiptext">Número total de colaboradoras que han usado *cualquier* parte de la plataforma (App o Quiz B2B) en los últimos 30 días.</span>
+                        </div>
+                    </div>
+                    <i data-lucide="activity" class="w-5 h-5 text-blue-400"></i>
+                </div>
+                <p class="text-3xl font-bold text-blue-600">185</p>
+                <p class="text-sm text-gray-500 mt-2">de 200 licencias</p>
+            </div>
+            <!-- Card 2: Tasa de Engagement -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-1.5">
+                        <h2 class="text-sm font-medium text-gray-500">Tasa de Engagement</h2>
+                        <div class="tooltip">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                            <span class="tooltiptext">Porcentaje de colaboradoras activas que han interactuado con una herramienta clave (Chat, Diario o Quiz) esta semana.</span>
+                        </div>
+                    </div>
+                    <i data-lucide="mouse-pointer-click" class="w-5 h-5 text-blue-400"></i>
+                </div>
+                <p class="text-3xl font-bold text-blue-600">65%</p>
+                <p class="text-sm text-gray-500 mt-2">Activas esta semana</p>
+            </div>
+            <!-- Card 3: Ánimo General -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-1.5">
+                        <h2 class="text-sm font-medium text-gray-500">Ánimo General</h2>
+                        <div class="tooltip">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                            <span class="tooltiptext">Sentimiento promedio reportado por las colaboradoras en sus entradas de "Diario" en la App Violetta.</span>
+                        </div>
+                    </div>
+                    <i data-lucide="smile" class="w-5 h-5 text-green-400"></i>
+                </div>
+                <p class="text-3xl font-bold text-green-600">Positivo</p>
+                <p class="text-sm text-gray-500 mt-2">(3.9/5) Promedio del Diario</p>
+            </div>
+            <!-- Card 4: Área de Oportunidad Principal (COHERENCIA APLICADA) -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-1.5">
+                        <h2 class="text-sm font-medium text-gray-500">Área de Oportunidad Principal</h2>
+                        <div class="tooltip">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                            <span class="tooltiptext">La dimensión de más bajo desempeño en el Quiz Diagnóstico B2B. Esto es el foco de riesgo principal.</span>
+                        </div>
+                    </div>
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <p class="text-3xl font-bold text-amber-600">Autonomía</p>
+                <p class="text-sm text-gray-500 mt-2">Puntuación más baja (2.1/5)</p>
+            </div>
+        </section>
+
+
+        <!-- --- SECCIÓN 1: Diagnóstico y Evaluación B2B --- -->
+        <!-- Esta sección ahora es un grid de 3 columnas: 2 para KPIs/Gráficos, 1 para Acciones -->
+        <header class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Sección 1: Diagnóstico y Evaluación B2B</h2>
+            <p class="text-gray-600">Indicadores y acciones del Quiz Diagnóstico y los Caminos B2B (editables).</p>
+        </header>
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+            
+            <!-- Columna Izquierda: KPIs y Gráficos B2B -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- KPIs B2B -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Card 1: Colaboradoras (Quiz) -->
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center space-x-1.5">
+                                <h2 class="text-sm font-medium text-gray-500">Colaboradoras (Quiz)</h2>
+                                <div class="tooltip">
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                    <span class="tooltiptext">Número total de colaboradoras que han iniciado el Quiz Diagnóstico B2B.</span>
+                                </div>
+                            </div>
+                            <i data-lucide="users" class="w-5 h-5 text-violet-400"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-violet-600">150</p>
+                        <p class="text-sm text-gray-500 mt-2">Han iniciado el diagnóstico</p>
+                    </div>
+                    
+                    <!-- Card 2: Finalización del Quiz -->
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center space-x-1.5">
+                                <h2 class="text-sm font-medium text-gray-500">Finalización del Quiz</h2>
+                                <div class="tooltip">
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                    <span class="tooltiptext">Porcentaje de colaboradoras que terminaron el quiz, del total que lo iniciaron.</span>
+                                </div>
+                            </div>
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-violet-400"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-violet-600">88%</p>
+                        <p class="text-sm text-gray-500 mt-2">De las que iniciaron</p>
+                    </div>
+                    
+                    <!-- Card 3: Área de Oportunidad (COHERENCIA APLICADA) -->
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center space-x-1.5">
+                                <h2 class="text-sm font-medium text-gray-500">Área de Oportunidad</h2>
+                                <div class="tooltip">
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                    <span class="tooltiptext">La dimensión o constructo del Quiz Diagnóstico con la puntuación promedio más baja (de 1 a 5).</span>
+                                </div>
+                            </div>
+                            <i data-lucide="trending-down" class="w-5 h-5 text-red-400"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-red-600">Autonomía</p>
+                        <p class="text-sm text-gray-500 mt-2">Puntuación promedio más baja (2.1/5)</p>
+                    </div>
+                    
+                    <!-- Card 4: Uso de Caminos B2B -->
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center space-x-1.5">
+                                <h2 class="text-sm font-medium text-gray-500">Uso de Caminos B2B</h2>
+                                <div class="tooltip">
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                    <span class="tooltiptext">Número total de veces que las colaboradoras han iniciado un Camino B2B (los 5 editables).</span>
+                                </div>
+                            </div>
+                            <i data-lucide="git-merge" class="w-5 h-5 text-violet-400"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-violet-600">72</p>
+                        <p class="text-sm text-gray-500 mt-2">Interacciones totales</p>
+                    </div>
+                </div>
+
+                <!-- Gráficos B2B -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Gráfico Dona: Uso de Caminos B2B -->
+                    <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Uso de Caminos B2B</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="paths-chart"></canvas>
+                        </div>
+                    </article>
+                    
+                    <!-- Gráfico de Barras: Resultados del Quiz B2B -->
+                    <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Resultados del Quiz B2B</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="quiz-chart"></canvas>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Acciones Rápidas B2B -->
+            <aside class="space-y-6">
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Acciones (Sección 1)</h3>
+                </article>
+
+                <!-- Acción: Generador de Reportes -->
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Generador de Reportes</h3>
+                    <div class="space-y-4">
+                        <select id="report-type" class="custom-select w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm">
+                            <option value="nom-035">Reporte General (NOM-035)</option>
+                            <option value="habilidades">Reporte de Habilidades Socioemocionales</option>
+                            <option value="autonomia">Reporte de Autonomía</option>
+                        </select>
+                        <button id="generate-report-btn" class="w-full flex items-center justify-center px-4 py-2 bg-violet-600 text-white font-medium rounded-lg shadow-sm hover:bg-violet-700 transition-colors">
+                            <i data-lucide="download" class="w-4 h-4 mr-2"></i>Generar Reporte
+                        </button>
+                    </div>
+                </article>
+                
+                <!-- Acción: Quiz Diagnóstico B2B -->
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Quiz Diagnóstico (B2B)</h3>
+                    <div class="space-y-3">
+                        <a href="./quiz_results.html" class="w-full flex items-center justify-center px-4 py-2 bg-violet-100 text-violet-700 font-medium rounded-lg hover:bg-violet-200 transition-colors">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 mr-2"></i>Ver Resultados
+                        </a>
+                        <a href="./quiz_diagnostic.html" class="w-full flex items-center justify-center px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                            <i data-lucide="edit" class="w-4 h-4 mr-2"></i>Configurar Quiz
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Acción: Editor de Caminos B2B -->
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Caminos B2B</h3>
+                    <a href="./paths_editor.html" class="w-full flex items-center justify-center px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                        <i data-lucide="pencil-ruler" class="w-4 h-4 mr-2"></i>Editar Caminos
+                    </a>
+                </article>
+                
+                <!-- Acción: Gestión de Usuarios -->
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Gestión de Usuarios</h3>
+                    <a href="./user_management.html" class="w-full flex items-center justify-center px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                        <i data-lucide="users" class="w-4 h-4 mr-2"></i>Gestionar
+                    </a>
+                </article>
+            </aside>
+        </section>
+
+
+        <!-- --- SECCIÓN 2: Feedback de la App Violetta --- -->
+        <header class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Sección 2: Feedback de la App Violetta</h2>
+            <p class="text-gray-600">Métricas de uso de la aplicación principal (Chat y Diario).</p>
+        </header>
+        <section class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
+            
+            <!-- Columna Izquierda: KPIs de la App (3 Cards) -->
+            <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Uso del Chat (App) -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-1.5">
+                            <h2 class="text-sm font-medium text-gray-500">Uso del Chat (App)</h2>
+                            <div class="tooltip">
+                                <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <span class="tooltiptext">Conversaciones iniciadas este mes en el chatbot principal (flujos de Ruptura, Amor Propio, etc.).</span>
+                            </div>
+                        </div>
+                        <i data-lucide="message-circle" class="w-5 h-5 text-pink-400"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-pink-600">250</p>
+                    <p class="text-sm text-gray-500 mt-2">Conversaciones iniciadas (Mes)</p>
+                </div>
+                
+                <!-- Card 2: Flujo Más Popular (App) -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-1.5">
+                            <h2 class="text-sm font-medium text-gray-500">Flujo Más Popular (App)</h2>
+                            <div class="tooltip">
+                                <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <span class="tooltiptext">El camino conversacional B2C más accedido por las colaboradoras.</span>
+                            </div>
+                        </div>
+                        <i data-lucide="heart" class="w-5 h-5 text-pink-400"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-pink-600">Amor Propio</p>
+                    <p class="text-sm text-gray-500 mt-2">65% del uso del chat</p>
+                </div>
+                
+                <!-- Card 3: Entradas de Diario -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-1.5">
+                            <h2 class="text-sm font-medium text-gray-500">Entradas de Diario</h2>
+                            <div class="tooltip">
+                                <i data-lucide="info" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <span class="tooltiptext">Total de entradas de diario creadas por todas las colaboradoras este mes.</span>
+                            </div>
+                        </div>
+                        <i data-lucide="book-open" class="w-5 h-5 text-pink-400"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-pink-600">890</P>
+                    <p class="text-sm text-gray-500 mt-2">Creadas este mes</p>
+                </div>
+            </div>
+            
+            <!-- Columna Derecha: Acción de la App (COHERENCIA APLICADA) -->
+            <aside class="space-y-6">
+                <!-- Acción: Analíticas Detalladas -->
+                <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 h-full flex flex-col justify-center items-center">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Profundizar en la App</h3>
+                    <a href="./app_analytics.html" class="w-full flex items-center justify-center px-4 py-3 bg-pink-100 text-pink-700 font-medium rounded-lg hover:bg-pink-200 transition-colors">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 mr-2"></i>Ver Analíticas Detalladas
+                    </a>
+                </article>
+            </aside>
+        </section>
+
+        <!-- Gráfico de Líneas (Fuera de la cuadrícula de KPIs para ocupar todo el ancho) -->
+        <section class="mb-10">
+            <article class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Actividad de la App Violetta</h3>
+                <div class="h-64 flex items-center justify-center">
+                    <canvas id="app-activity-chart"></canvas>
+                </div>
+            </article>
+        </section>
+
+    </div>
+
+    <!-- Modal de Ayuda (Oculto por defecto) -->
+    <!-- ... (código de modal sin cambios) ... -->
+    <div id="help-modal" class="modal modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+        <div class="modal-content bg-white w-full max-w-lg p-6 rounded-2xl shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Guía del Panel</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="text-sm text-gray-600 space-y-4">
+                <p>¡Bienvenida al panel de administración! Aquí puedes gestionar y monitorear la plataforma.</p>
+                <!-- Guía actualizada a la nueva estructura -->
+                <ul class="list-disc list-outside space-y-2 pl-5">
+                    <li><b>KPIs Generales:</b> Un resumen del estado general de la plataforma.</li>
+                    <li><b>Sección 1 (B2B):</b> Agrupa los KPIs, gráficos y acciones para el Quiz Diagnóstico y los Caminos B2B editables.</li>
+                    <li><b>Sección 2 (App Violetta):</b> Agrupa los KPIs, gráficos y la acción para profundizar en las analíticas de la app principal (Chat y Diario).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Librería de Gráficos: Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // --- Script de inicialización de iconos Lucide (con Poller) ---
+        function initLucidePoller(retries = 20) {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            } else if (retries > 0) {
+                setTimeout(() => initLucidePoller(retries - 1), 100);
+            } else {
+                console.error("Failed to load Lucide icons after 20 retries.");
+            }
+        }
+        
+        // --- Script de Lógica del Dashboard ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            setTimeout(initLucidePoller, 100);
+
+            // --- Lógica del Modal de Ayuda ---
+            // ... (código de modal sin cambios) ...
+            const helpButton = document.getElementById('help-button');
+            const helpModal = document.getElementById('help-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const openModal = () => {
+                helpModal.classList.remove('modal-hidden');
+                helpModal.classList.add('modal-visible');
+            };
+            const closeModal = () => {
+                helpModal.classList.remove('modal-visible');
+                helpModal.classList.add('modal-hidden');
+            };
+            helpButton?.addEventListener('click', openModal);
+            closeModalBtn?.addEventListener('click', closeModal);
+            helpModal?.addEventListener('click', (e) => {
+                if (e.target === helpModal) {
+                    closeModal();
+                }
+            });
+
+            // --- Lógica del Botón de Generar Reporte ---
+            // ... (código de reporte sin cambios) ...
+            const generateReportBtn = document.getElementById('generate-report-btn');
+            const reportTypeSelect = document.getElementById('report-type');
+            generateReportBtn?.addEventListener('click', () => {
+                const reportType = reportTypeSelect.value;
+                window.location.href = `./report_generator.html?type=${reportType}`;
+            });
+
+            // --- Lógica de Gráficos (Simulados) ---
+            
+            // 1. Gráfico de Dona: Uso de Caminos B2B
+            // ... (código de gráfico dona sin cambios) ...
+            const pathsChartCtx = document.getElementById('paths-chart')?.getContext('2d');
+            if (pathsChartCtx) {
+                new Chart(pathsChartCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Límites', 'Acoso', 'Estrés', 'Comunicación', 'Otro'],
+                        datasets: [{
+                            data: [35, 20, 18, 15, 12],
+                            backgroundColor: ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#e7e5e4'],
+                            borderWidth: 0,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Gráfico de Barras: Resultados del Quiz
+            // ... (código de gráfico barras sin cambios) ...
+            const quizChartCtx = document.getElementById('quiz-chart')?.getContext('2d');
+            if (quizChartCtx) {
+                new Chart(quizChartCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Autonomía', 'Regulación E.', 'Control E.', 'Redes de Apoyo', 'Resiliencia'],
+                        datasets: [{
+                            label: 'Puntuación Promedio (de 5)',
+                            data: [2.1, 4.0, 3.1, 4.5, 3.8],
+                            backgroundColor: '#c4b5fd',
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y', // Barras horizontales
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 5
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Gráfico de Líneas: Actividad de la App Violetta
+            // ... (código de gráfico líneas sin cambios) ...
+            const appActivityCtx = document.getElementById('app-activity-chart')?.getContext('2d');
+            if (appActivityCtx) {
+                new Chart(appActivityCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+                        datasets: [
+                            {
+                                label: 'Chat (App)',
+                                data: [12, 19, 30, 25, 22, 40, 35],
+                                borderColor: '#ec4899', // pink-500
+                                backgroundColor: '#ec4899',
+                                tension: 0.3,
+                                fill: false
+                            },
+                            {
+                                label: 'Diario',
+                                data: [5, 8, 15, 10, 18, 20, 25],
+                                borderColor: '#f472b6', // pink-400
+                                backgroundColor: '#f472b6',
+                                tension: 0.3,
+                                fill: false,
+                                borderDash: [5, 5] // Línea punteada
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Nº de Interacciones'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>

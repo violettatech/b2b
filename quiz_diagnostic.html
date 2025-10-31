@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración de Quiz Diagnóstico</title>
+    <!-- Cargamos Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargamos Lucide Icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        /* Estilo para el fondo del modal */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        /* Transiciones para el modal */
+        .modal {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <!-- Contenedor Principal -->
+    <div class="container mx-auto p-6 lg:p-12">
+
+        <!-- Encabezado con botón de regreso -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Configuración de Quiz Diagnóstico</h1>
+                <p class="text-gray-600">Administra las preguntas del diagnóstico inicial.</p>
+            </div>
+            <a href="./admin_dashboard.html" class="flex items-center text-violet-600 hover:text-violet-800 transition-colors">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Volver al Panel
+            </a>
+        </header>
+
+        <!-- Controles Principales (Agregar y Filtros) -->
+        <div class="mb-6 flex flex-col md:flex-row justify-between md:items-center gap-4">
+            <!-- NUEVO: Controles de Filtro y Búsqueda -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full md:w-3/4">
+                <!-- Barra de Búsqueda -->
+                <div>
+                    <label for="searchInput" class="sr-only">Buscar preguntas</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="search" id="searchInput" class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500" placeholder="Buscar por pregunta, constructo...">
+                    </div>
+                </div>
+                <!-- Filtro de Dimensión -->
+                <div>
+                    <label for="dimensionFilter" class="sr-only">Filtrar por dimensión</label>
+                    <select id="dimensionFilter" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 bg-white">
+                        <option value="">Todas las Dimensiones</option>
+                        <!-- Opciones de dimensión se cargarán dinámicamente -->
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Botón de Agregar Pregunta -->
+            <div class="md:w-1/4 flex justify-end">
+                <button id="addQuestionBtn" class="w-full md:w-auto bg-violet-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-opacity-50 transition-colors flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    <span>Agregar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabla/Lista de Preguntas -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pregunta</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dimensión</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Constructo</th>
+                            <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questionsContainer" class="divide-y divide-gray-200">
+                        <!-- Las preguntas se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    <!-- Fin del Contenedor Principal -->
+
+    <!-- Modal para Agregar/Editar Pregunta -->
+    <div id="questionModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-black bg-opacity-50 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden transform transition-all modal">
+            <form id="questionForm" class="p-0">
+                <!-- Encabezado del Modal -->
+                <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                    <h3 id="modalTitle" class="text-xl font-semibold text-gray-800">Agregar Nueva Pregunta</h3>
+                    <button type="button" class="close-modal-btn p-1 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Cuerpo del Formulario -->
+                <div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+                    <!-- Campo Oculto para ID -->
+                    <input type="hidden" id="questionId">
+
+                    <!-- Campo Pregunta -->
+                    <div>
+                        <label for="questionText" class="block text-sm font-medium text-gray-700 mb-1">Texto de la Pregunta</label>
+                        <textarea id="questionText" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500" placeholder="Ej: ¿Qué tan fácil puedes reconocer las situaciones que causan cambios en tus emociones?" required></textarea>
+                    </div>
+
+                    <!-- Campos Dimensión y Constructo (AHORA INTELIGENTES) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="questionDimension" class="block text-sm font-medium text-gray-700 mb-1">Dimensión</label>
+                            <!-- Input ahora con datalist para autocompletar -->
+                            <input type="text" id="questionDimension" list="dimensionList" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500" placeholder="Ej: Habilidades Socioemocionales" required>
+                            <datalist id="dimensionList">
+                                <!-- Opciones se cargarán dinámicamente -->
+                            </datalist>
+                        </div>
+                        <div>
+                            <label for="questionConstruct" class="block text-sm font-medium text-gray-700 mb-1">Constructo / Correlato</label>
+                            <!-- Input ahora con datalist para autocompletar -->
+                            <input type="text" id="questionConstruct" list="constructList" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500" placeholder="Ej: Reconocimiento emocional" required>
+                            <datalist id="constructList">
+                                <!-- Opciones se cargarán dinámicamente -->
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie del Modal -->
+                <div class="flex justify-end items-center p-6 border-t border-gray-200 bg-gray-50">
+                    <button type="button" class="close-modal-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors mr-3">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-violet-600 text-white rounded-lg font-medium hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-opacity-50 transition-colors">
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Fin del Modal -->
+
+    <!-- Modal de Confirmación de Eliminación -->
+    <div id="deleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-black bg-opacity-50 hidden">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden transform transition-all modal">
+            <div class="p-6">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <div class="ml-4 text-left">
+                        <h3 class="text-lg font-semibold text-gray-800">Eliminar Pregunta</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-600">
+                                ¿Estás seguro de que deseas eliminar esta pregunta? Esta acción no se puede deshacer.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end items-center p-4 border-t border-gray-200 bg-gray-50">
+                <button type="button" id="cancelDeleteBtn" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors mr-3">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition-colors">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Fin Modal Eliminación -->
+
+
+    <script>
+        // --- CLAVE DE ALMACENAMIENTO ---
+        const STORAGE_KEY = 'violettaAdminQuizQuestions';
+
+        // --- NODOS DEL DOM ---
+        let questionsContainer, questionModal, questionForm, modalTitle, addQuestionBtn;
+        let deleteModal, confirmDeleteBtn, cancelDeleteBtn;
+        let questionIdInput, questionTextInput, questionDimensionInput, questionConstructInput;
+        let closeButtons;
+        // Nuevos nodos para filtros y datalists
+        let searchInput, dimensionFilter;
+        let dimensionDatalist, constructDatalist;
+
+        let questions = []; // Array para mantener todas las preguntas en memoria
+        let questionToDeleteId = null; // ID de la pregunta a eliminar
+        let questionToEditId = null; // ID de la pregunta a editar
+
+        /**
+         * Carga los datos iniciales si el almacenamiento local está vacío.
+         */
+        function getInitialQuestions() {
+            return [
+                { id: crypto.randomUUID(), text: "¿Crees que es fácil reconocer las emociones de otras personas?", dimension: "Habilidades Socioemocionales", construct: "Reconocimiento emocional" },
+                { id: crypto.randomUUID(), text: "Cuando sientes mucho enojo o frustración, ¿qué tan fácil es para ti mantener la calma?", dimension: "Habilidades Socioemocionales", construct: "Control emocional" },
+                { id: crypto.randomUUID(), text: "¿Qué tan fácil puedes reconocer las situaciones que causan cambios en tus emociones?", dimension: "Habilidades Socioemocionales", construct: "Identificación de causantes emocionales" },
+                { id: crypto.randomUUID(), text: "¿Sientes que tienes un espacio (familia, amistades, comunidad) donde puede expresarse, pedir ayuda y sentirse validada?", dimension: "Autonomía", construct: "Redes de apoyo" },
+                { id: crypto.randomUUID(), text: "¿Te resulta fácil ponerte en el lugar de las otras personas y entender sus emociones?", dimension: "Habilidades Socioemocionales", construct: "Empatía" },
+                { id: crypto.randomUUID(), text: "¿Te resulta fácil adaptarte y recuperarte de situaciones difíciles en el trabajo, manteniendo tu desempeño y bienestar?", dimension: "Habilidades Socioemocionales", construct: "Resiliencia" },
+                { id: crypto.randomUUID(), text: "¿En tu trabajo, sueles evaluar distintas opciones y considerar las consecuencias antes de tomar decisiones importantes?", dimension: "Habilidades Socioemocionales", construct: "Toma de decisiones" },
+                { id: crypto.randomUUID(), text: "¿Te consideras capaz de organizar tu tiempo, mantener tu motivación y cumplir con tus responsabilidades de manera autónoma en el trabajo?", dimension: "Habilidades Socioemocionales", construct: "Autogestión" },
+                { id: crypto.randomUUID(), text: "Evalúa la calidad del vínculo de pareja en términos de respeto, comunicación, confianza y resolución no violenta de conflictos.", dimension: "Autonomía", construct: "Relación de pareja" },
+                { id: crypto.randomUUID(), text: "Habilidad para establecer y mantener límites de tiempo, espacio y autonomía emocional sin miedo al rechazo o la culpa.", dimension: "Autonomía", construct: "Salud mental" },
+                { id: crypto.randomUUID(), text: "Capacidad de manejar emociones propias y ajenas, y de responder de manera adecuada a conflictos o dificultades.", dimension: "Autonomía", construct: "Salud mental" },
+                { id: crypto.randomUUID(), text: "Capacidad de reconocer señales de alerta o dinámicas de violencia, control, manipulación o dependencia emocional en relaciones personales.", dimension: "Autonomía", construct: "Identificación de riesgo" },
+                { id: crypto.randomUUID(), text: "Disposición a reconocer errores, dialogar y restaurar la confianza después de un conflicto, priorizando el respeto mutuo.", dimension: "Autonomía", construct: "Identificación de riesgo" },
+                { id: crypto.randomUUID(), text: "Percepción de trato justo y distribución equitativa de responsabilidades de cuidado y decisiones dentro del hogar.", dimension: "Autonomía", construct: "Identificación de riesgo" }
+            ];
+        }
+
+        /**
+         * Guarda las preguntas en el almacenamiento local
+         */
+        function saveQuestions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        }
+
+        /**
+         * Carga las preguntas desde el almacenamiento local al array 'questions'
+         */
+        function loadQuestions() {
+            const storedQuestions = localStorage.getItem(STORAGE_KEY);
+            if (!storedQuestions || JSON.parse(storedQuestions).length === 0) {
+                questions = getInitialQuestions();
+                saveQuestions();
+            } else {
+                questions = JSON.parse(storedQuestions);
+            }
+        }
+
+        /**
+         * Dibuja las preguntas en la tabla BASADO EN FILTROS
+         */
+        function filterAndRenderQuestions() {
+            if (!questionsContainer) {
+                console.error("El contenedor de preguntas no se ha encontrado.");
+                return;
+            }
+
+            // 1. Obtener valores de filtro y búsqueda
+            const searchTerm = searchInput.value.toLowerCase();
+            const dimension = dimensionFilter.value;
+
+            // 2. Aplicar filtros
+            let filteredQuestions = questions;
+
+            if (dimension) {
+                filteredQuestions = filteredQuestions.filter(q => q.dimension === dimension);
+            }
+
+            if (searchTerm) {
+                filteredQuestions = filteredQuestions.filter(q => 
+                    q.text.toLowerCase().includes(searchTerm) ||
+                    q.dimension.toLowerCase().includes(searchTerm) ||
+                    q.construct.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 3. Renderizar
+            questionsContainer.innerHTML = ''; // Limpia el contenedor
+
+            if (filteredQuestions.length === 0) {
+                questionsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <span class="font-medium">No se encontraron preguntas.</span>
+                                <span class="text-sm">Intenta ajustar tu búsqueda o filtros.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredQuestions.forEach(question => {
+                questionsContainer.appendChild(renderQuestionRow(question));
+            });
+        }
+
+        /**
+         * Crea una fila (TR) para una pregunta (sin cambios)
+         */
+        function renderQuestionRow(question) {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors';
+            tr.innerHTML = `
+                <td class="px-6 py-4 whitespace-normal">
+                    <div class="text-sm font-medium text-gray-900 max-w-md">${question.text}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                        ${question.dimension}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                        ${question.construct}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button class="edit-btn text-violet-600 hover:text-violet-900 transition-colors" data-id="${question.id}">
+                        Editar
+                    </button>
+                    <button class="delete-btn text-red-600 hover:text-red-900 transition-colors ml-4" data-id="${question.id}">
+                        Eliminar
+                    </button>
+                </td>
+            `;
+
+            tr.querySelector('.edit-btn').addEventListener('click', () => handleEdit(question.id));
+            tr.querySelector('.delete-btn').addEventListener('click', () => handleDelete(question.id));
+
+            return tr;
+        }
+
+        /**
+         * NUEVO: Popula el dropdown de filtro
+         */
+        function populateFilterDropdown() {
+            const dimensions = [...new Set(questions.map(q => q.dimension))].sort();
+            dimensionFilter.innerHTML = '<option value="">Todas las Dimensiones</option>'; // Reset
+            dimensions.forEach(d => {
+                const option = document.createElement('option');
+                option.value = d;
+                option.textContent = d;
+                dimensionFilter.appendChild(option);
+            });
+        }
+
+        /**
+         * NUEVO: Popula los datalists del formulario
+         */
+        function populateDatalists() {
+            const dimensions = [...new Set(questions.map(q => q.dimension))];
+            const constructs = [...new Set(questions.map(q => q.construct))];
+
+            dimensionDatalist.innerHTML = '';
+            dimensions.forEach(d => {
+                dimensionDatalist.innerHTML += `<option value="${d}"></option>`;
+            });
+
+            constructDatalist.innerHTML = '';
+            constructs.forEach(c => {
+                constructDatalist.innerHTML += `<option value="${c}"></option>`;
+            });
+        }
+
+
+        /**
+         * Abre el modal (para agregar o editar) (sin cambios)
+         */
+        function openModal(mode = 'add', questionId = null) {
+            questionForm.reset();
+            if (mode === 'add') {
+                modalTitle.textContent = 'Agregar Nueva Pregunta';
+                questionToEditId = null;
+                questionIdInput.value = '';
+            } else if (mode === 'edit' && questionId) {
+                modalTitle.textContent = 'Editar Pregunta';
+                questionToEditId = questionId;
+                const question = questions.find(q => q.id === questionId);
+                if (question) {
+                    questionIdInput.value = question.id;
+                    questionTextInput.value = question.text;
+                    questionDimensionInput.value = question.dimension;
+                    questionConstructInput.value = question.construct;
+                }
+            }
+            questionModal.classList.remove('hidden');
+        }
+
+        /**
+         * Cierra todos los modales (sin cambios)
+         */
+        function closeModal() {
+            questionModal.classList.add('hidden');
+            deleteModal.classList.add('hidden');
+        }
+
+        /**
+         * Maneja el envío del formulario (ACTUALIZADO para repopular)
+         */
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const questionData = {
+                id: questionToEditId || crypto.randomUUID(),
+                text: questionTextInput.value.trim(),
+                dimension: questionDimensionInput.value.trim(),
+                construct: questionConstructInput.value.trim()
+            };
+
+            if (questionToEditId) {
+                questions = questions.map(q => q.id === questionToEditId ? questionData : q);
+            } else {
+                questions.unshift(questionData);
+            }
+
+            saveQuestions();
+            
+            // Actualiza todo
+            populateFilterDropdown(); // Actualiza el filtro por si hay nueva dimensión
+            populateDatalists();    // Actualiza el autocompletar
+            filterAndRenderQuestions(); // Vuelve a dibujar la tabla
+            
+            closeModal();
+            questionForm.reset();
+        }
+
+        /**
+         * Maneja el clic en "Editar" (sin cambios)
+         */
+        function handleEdit(id) {
+            openModal('edit', id);
+        }
+
+        /**
+         * Maneja el clic en "Eliminar" (sin cambios)
+         */
+        function handleDelete(id) {
+            questionToDeleteId = id;
+            deleteModal.classList.remove('hidden');
+        }
+
+        /**
+         * Confirma la eliminación de la pregunta (ACTUALIZADO para repopular)
+         */
+        function confirmDelete() {
+            if (questionToDeleteId) {
+                questions = questions.filter(q => q.id !== questionToDeleteId);
+                saveQuestions();
+                
+                // Actualiza todo
+                populateFilterDropdown();
+                populateDatalists();
+                filterAndRenderQuestions();
+            }
+            closeModal();
+            questionToDeleteId = null;
+        }
+
+        /**
+         * Función principal de inicialización (ACTUALIZADA)
+         */
+        function init() {
+            // Asignación de nodos del DOM
+            questionsContainer = document.getElementById('questionsContainer');
+            questionModal = document.getElementById('questionModal');
+            questionForm = document.getElementById('questionForm');
+            modalTitle = document.getElementById('modalTitle');
+            addQuestionBtn = document.getElementById('addQuestionBtn');
+            deleteModal = document.getElementById('deleteModal');
+            confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            questionIdInput = document.getElementById('questionId');
+            questionTextInput = document.getElementById('questionText');
+            questionDimensionInput = document.getElementById('questionDimension');
+            questionConstructInput = document.getElementById('questionConstruct');
+            closeButtons = document.querySelectorAll('.close-modal-btn');
+            
+            // Nuevos elementos
+            searchInput = document.getElementById('searchInput');
+            dimensionFilter = document.getElementById('dimensionFilter');
+            dimensionDatalist = document.getElementById('dimensionList');
+            constructDatalist = document.getElementById('constructList');
+
+
+            // Verificación de nodos
+            if (!questionsContainer || !questionModal || !questionForm || !addQuestionBtn || !deleteModal || !searchInput || !dimensionFilter) {
+                console.error("Error: No se pudieron encontrar uno o más elementos clave del DOM.");
+                return;
+            }
+
+            // --- Asignación de Event Listeners ---
+            addQuestionBtn.addEventListener('click', () => openModal('add'));
+            closeButtons.forEach(btn => btn.addEventListener('click', closeModal));
+            questionForm.addEventListener('submit', handleFormSubmit);
+            cancelDeleteBtn.addEventListener('click', closeModal);
+            confirmDeleteBtn.addEventListener('click', confirmDelete);
+
+            // Nuevos Listeners para filtros
+            searchInput.addEventListener('input', filterAndRenderQuestions);
+            dimensionFilter.addEventListener('change', filterAndRenderQuestions);
+
+
+            // --- Carga Inicial ---
+            loadQuestions(); // Carga 'questions' desde localStorage
+            populateFilterDropdown(); // Llena el <select> de filtro
+            populateDatalists();    // Llena los <datalist> del formulario
+            filterAndRenderQuestions(); // Renderiza la tabla por primera vez
+        }
+
+        // Usar 'load' para asegurar que todo (incluyendo iconos) esté listo
+        window.addEventListener('load', init);
+
+    </script>
+</body>
+</html>
+

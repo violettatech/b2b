@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Caminos Conversacionales</title>
+    <!-- Usando Tailwind CSS desde CDN (versión ligera) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Encabezado -->
+    <div class="bg-white shadow-md">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-violet-700">Editor de Caminos</h1>
+            <a href="./admin_dashboard.html" class="text-sm text-violet-600 hover:text-violet-800 flex items-center">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                Volver al Panel
+            </a>
+        </nav>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-6 py-8">
+
+        <p class="text-gray-600 mb-6">
+            Aquí puedes editar los pasos de los 5 caminos conversacionales principales. Los cambios se guardarán automáticamente en el `localStorage` del navegador.
+        </p>
+
+        <!-- Pestañas para seleccionar el Camino -->
+        <div class="mb-6">
+            <div class="border-b border-gray-300">
+                <nav class="-mb-px flex space-x-6" id="path-tabs">
+                    <!-- Las pestañas se generarán dinámicamente -->
+                </nav>
+            </div>
+        </div>
+
+        <!-- Editor de Pasos -->
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="current-path-title" class="text-xl font-semibold text-gray-800">Cargando...</h2>
+            </div>
+
+            <!-- Contenedor de Pasos -->
+            <div id="steps-container" class="space-y-4 mb-6">
+                <!-- Los pasos del camino se agregarán aquí -->
+            </div>
+
+            <!-- Botón para Agregar Paso -->
+            <button id="add-step-btn" class="w-full bg-violet-100 text-violet-700 font-medium py-2 px-4 rounded-lg hover:bg-violet-200 transition-colors flex items-center justify-center">
+                <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
+                Agregar Nuevo Paso
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal para Editar/Agregar Paso -->
+    <div id="step-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+            <h3 id="modal-title" class="text-lg font-semibold mb-4">Editar Paso</h3>
+            
+            <!-- Tipo de Paso -->
+            <div class="mb-4">
+                <label for="step-type" class="block text-sm font-medium text-gray-700 mb-1">Tipo de Paso</label>
+                <select id="step-type" class="w-full p-2 border border-gray-300 rounded-lg">
+                    <option value="message">Mensaje de Bot</option>
+                    <option value="link">Enlace (Botón)</option>
+                    <option value="prompt">Pregunta Abierta (Input)</option>
+                </select>
+            </div>
+
+            <!-- Contenido del Paso -->
+            <div class="mb-4">
+                <label for="step-content" class="block text-sm font-medium text-gray-700 mb-1">Contenido (Texto)</label>
+                <textarea id="step-content" rows="3" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Escribe el mensaje del bot..."></textarea>
+            </div>
+
+            <!-- Botones del Modal -->
+            <div class="flex justify-end space-x-3">
+                <button id="modal-cancel" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">Cancelar</button>
+                <button id="modal-save" class="bg-violet-600 text-white px-4 py-2 rounded-lg hover:bg-violet-700">Guardar</button>
+                <button id="modal-delete" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 hidden">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('window:load', () => {
+             // Esto se cambió de DOMContentLoaded para asegurar que lucide esté listo
+             // ¡Pero lo dejaremos como DOMContentLoaded y moveremos la inicialización de lucide!
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabsContainer = document.getElementById('path-tabs');
+            const stepsContainer = document.getElementById('steps-container');
+            const currentPathTitle = document.getElementById('current-path-title');
+            const addStepBtn = document.getElementById('add-step-btn');
+            
+            // Modal elements
+            const modal = document.getElementById('step-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalCancel = document.getElementById('modal-cancel');
+            const modalSave = document.getElementById('modal-save');
+            const modalDelete = document.getElementById('modal-delete');
+            const stepType = document.getElementById('step-type');
+            const stepContent = document.getElementById('step-content');
+
+            const STORAGE_KEY = 'VIOLETTA_PATHS_B2B';
+            let pathsData = [];
+            let currentPathId = 'path-acoso';
+            let currentStepIndex = null; // null para 'nuevo', index para 'editar'
+
+            // --- Datos Iniciales ---
+            function getInitialPaths() {
+                return [
+                    { id: 'path-acoso', title: 'Acoso y Hostigamiento', steps: [
+                        { type: 'message', content: 'Hola. Entiendo que estás pasando por un momento difícil. Estoy aquí para escucharte.' },
+                        { type: 'message', content: 'Recuerda que el acoso laboral es cualquier conducta... (etc.)' },
+                        { type: 'prompt', content: '¿Podrías describir brevemente la situación? (Esto es confidencial)' },
+                        { type: 'link', content: 'Entendido. Te recomiendo leer esta guía de recursos legales. Haz clic aquí.' }
+                    ]},
+                    { id: 'path-bienestar', title: 'Bienestar Relacional', steps: [
+                        { type: 'message', content: 'Hablemos de tus relaciones laborales.' }
+                    ]},
+                    { id: 'path-estereotipos', title: 'Estereotipos', steps: [
+                        { type: 'message', content: 'Los estereotipos pueden afectarnos más de lo que pensamos.' }
+                    ]},
+                    { id: 'path-discriminacion', title: 'Discriminación', steps: [
+                        { type: 'message', content: 'La discriminación es inaceptable. Vamos a ver cómo identificarla.' }
+                    ]},
+                    { id: 'path-procesos', title: 'Procesos Organizacionales', steps: [
+                        { type: 'message', content: 'Adaptarse a nuevos procesos puede ser estresante.' }
+                    ]}
+                ];
+            }
+
+            // --- Cargar y Guardar ---
+            function loadPaths() {
+                const storedPaths = localStorage.getItem(STORAGE_KEY);
+                if (storedPaths) {
+                    pathsData = JSON.parse(storedPaths);
+                } else {
+                    pathsData = getInitialPaths();
+                    savePaths();
+                }
+            }
+
+            function savePaths() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(pathsData));
+            }
+
+            function getPathById(id) {
+                return pathsData.find(p => p.id === id);
+            }
+
+            // --- Renderizado ---
+            function renderTabs() {
+                tabsContainer.innerHTML = '';
+                pathsData.forEach(path => {
+                    const isActive = path.id === currentPathId;
+                    const tab = document.createElement('button');
+                    tab.dataset.pathId = path.id;
+                    tab.className = `py-3 px-1 border-b-2 font-medium text-sm transition-colors
+                        ${isActive 
+                            ? 'border-violet-500 text-violet-600' 
+                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`;
+                    tab.textContent = path.title;
+                    tabsContainer.appendChild(tab);
+                });
+            }
+
+            function renderSteps() {
+                stepsContainer.innerHTML = '';
+                const path = getPathById(currentPathId);
+                currentPathTitle.textContent = path.title;
+
+                if (!path.steps || path.steps.length === 0) {
+                    stepsContainer.innerHTML = '<p class="text-gray-500 text-center">No hay pasos en este camino. ¡Agrega uno!</p>';
+                    return;
+                }
+
+                path.steps.forEach((step, index) => {
+                    const stepEl = document.createElement('div');
+                    stepEl.className = 'p-4 border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer hover:bg-gray-50';
+                    stepEl.dataset.stepIndex = index;
+                    
+                    let icon = '';
+                    let text = '';
+
+                    switch(step.type) {
+                        case 'message':
+                            icon = '<i data-lucide="message-circle" class="w-5 h-5 text-blue-500 mr-3"></i>';
+                            text = 'Mensaje de Bot';
+                            break;
+                        case 'link':
+                            icon = '<i data-lucide="link" class="w-5 h-5 text-green-500 mr-3"></i>';
+                            text = 'Enlace';
+                            break;
+                        case 'prompt':
+                            icon = '<i data-lucide="help-circle" class="w-5 h-5 text-purple-500 mr-3"></i>';
+                            text = 'Pregunta';
+                            break;
+                    }
+
+                    stepEl.innerHTML = `
+                        <div class="flex items-center">
+                            ${icon}
+                            <div>
+                                <p class="font-medium">${text}</p>
+                                <p class="text-sm text-gray-600 truncate">${step.content}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    `;
+                    stepsContainer.appendChild(stepEl);
+                });
+                lucide.createIcons(); // Re-renderizar iconos
+            }
+
+            // --- Modal ---
+            function openModal(stepIndex = null) {
+                currentStepIndex = stepIndex;
+                if (stepIndex === null) {
+                    // Nuevo Paso
+                    modalTitle.textContent = 'Agregar Nuevo Paso';
+                    stepType.value = 'message';
+                    stepContent.value = '';
+                    modalDelete.classList.add('hidden');
+                } else {
+                    // Editar Paso
+                    modalTitle.textContent = 'Editar Paso';
+                    const path = getPathById(currentPathId);
+                    const step = path.steps[stepIndex];
+                    stepType.value = step.type;
+                    stepContent.value = step.content;
+                    modalDelete.classList.remove('hidden');
+                }
+                modal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                currentStepIndex = null;
+            }
+
+            function handleSaveStep() {
+                const path = getPathById(currentPathId);
+                const newStep = {
+                    type: stepType.value,
+                    content: stepContent.value
+                };
+
+                if (currentStepIndex === null) {
+                    // Agregar nuevo
+                    path.steps.push(newStep);
+                } else {
+                    // Editar existente
+                    path.steps[currentStepIndex] = newStep;
+                }
+                
+                savePaths();
+                renderSteps();
+                closeModal();
+            }
+
+            function handleDeleteStep() {
+                if (currentStepIndex === null) return;
+                
+                if (confirm('¿Estás segura de que quieres eliminar este paso?')) {
+                    const path = getPathById(currentPathId);
+                    path.steps.splice(currentStepIndex, 1);
+                    savePaths();
+                    renderSteps();
+                    closeModal();
+                }
+            }
+
+            // --- Event Listeners ---
+            tabsContainer.addEventListener('click', (e) => {
+                const tab = e.target.closest('button');
+                if (tab && tab.dataset.pathId) {
+                    currentPathId = tab.dataset.pathId;
+                    renderTabs();
+                    renderSteps();
+                }
+            });
+
+            stepsContainer.addEventListener('click', (e) => {
+                const stepEl = e.target.closest('[data-step-index]');
+                if (stepEl) {
+                    openModal(parseInt(stepEl.dataset.stepIndex));
+                }
+            });
+
+            addStepBtn.addEventListener('click', () => openModal(null));
+            modalCancel.addEventListener('click', closeModal);
+            modalSave.addEventListener('click', handleSaveStep);
+            modalDelete.addEventListener('click', handleDeleteStep);
+
+            // --- Inicialización ---
+            loadPaths();
+            renderTabs();
+            renderSteps();
+            
+            // Inicializar iconos al cargar
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+

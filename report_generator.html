@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Reportes</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons -->
+    <script src="https://unpkg.com/lucide-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para el Datepicker Ficticio */
+        .fake-datepicker {
+            transition: all 0.3s ease;
+        }
+        .fake-datepicker:focus-within {
+            border-color: #7c3aed; /* violet-600 */
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="max-w-4xl mx-auto p-6 lg:p-8">
+        
+        <!-- Encabezado y Botón de Regreso -->
+        <header class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Generador de Reportes</h1>
+                <p class="text-gray-600">Selecciona los parámetros para generar un nuevo reporte.</p>
+            </div>
+            <a href="./admin_dashboard.html" class="inline-flex items-center text-sm font-medium text-violet-600 hover:text-violet-800">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                Volver al Panel
+            </a>
+        </header>
+
+        <!-- Contenedor del Formulario -->
+        <div class="bg-white rounded-2xl shadow-md p-8">
+            <form id="report-form" class="space-y-6">
+
+                <!-- Fila 1: Tipo de Reporte -->
+                <div>
+                    <label for="report-type" class="block text-sm font-medium text-gray-700 mb-1">Tipo de Reporte</label>
+                    <!-- CORRECCIÓN NOTA 2: Opciones del dropdown actualizadas -->
+                    <select id="report-type" name="report-type" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent">
+                        <option value="general">Reporte General (Todas las Dimensiones)</option>
+                        <option value="Habilidades Socioemocionales">Reporte de Habilidades Socioemocionales</option>
+                        <option value="Autonomía">Reporte de Autonomía</option>
+                        <!-- Se pueden añadir más opciones dinámicamente si es necesario -->
+                    </select>
+                </div>
+
+                <!-- Fila 2: Rango de Fechas (Ficticio) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Rango de Fechas</label>
+                    <div class="fake-datepicker flex items-center w-full p-3 border border-gray-300 rounded-lg bg-gray-50">
+                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400 mr-3"></i>
+                        <input type="text" id="date-range" class="w-full bg-transparent focus:outline-none" value="01/10/2025 - 30/10/2025">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">El selector de fechas es una simulación. Se usará el rango por defecto.</p>
+                </div>
+
+                <!-- Fila 3: Formato -->
+                <div>
+                    <label for="report-format" class="block text-sm font-medium text-gray-700 mb-1">Formato</label>
+                    <select id="report-format" name="report-format" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent">
+                        <option value="pdf">PDF</option>
+                        <option value="csv">CSV (Excel)</option>
+                    </select>
+                </div>
+
+                <!-- Botón de Generar -->
+                <div>
+                    <button type="submit" id="generate-btn" class="w-full flex items-center justify-center p-4 bg-violet-600 text-white font-bold rounded-lg hover:bg-violet-700 transition-colors disabled:bg-gray-400">
+                        <span id="btn-text">Generar Reporte</span>
+                        <!-- Icono de Carga (oculto por defecto) -->
+                        <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Contenedor para Mensajes de Estado -->
+                <div id="status-message" class="text-center"></div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar iconos
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            const form = document.getElementById('report-form');
+            const generateBtn = document.getElementById('generate-btn');
+            const btnText = document.getElementById('btn-text');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const statusMessage = document.getElementById('status-message');
+            const reportTypeSelect = document.getElementById('report-type');
+
+            // Leer parámetros de la URL para pre-seleccionar el dropdown
+            const urlParams = new URLSearchParams(window.location.search);
+            const typeFromUrl = urlParams.get('type');
+            
+            if (typeFromUrl) {
+                // Pre-seleccionar la opción en el dropdown
+                const option = reportTypeSelect.querySelector(`option[value="${typeFromUrl}"]`);
+                if (option) {
+                    option.selected = true;
+                }
+            }
+
+            // Manejar el envío del formulario
+            form.addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevenir el envío real del formulario
+
+                // Mostrar estado de carga
+                generateBtn.disabled = true;
+                btnText.textContent = 'Generando...';
+                loadingSpinner.classList.remove('hidden');
+                statusMessage.innerHTML = `
+                    <p class="text-sm text-gray-600 flex items-center justify-center">
+                        <svg class="animate-spin h-4 w-4 text-gray-500 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Generando reporte, por favor espera...
+                    </p>`;
+
+                // Simular una espera de 2 segundos
+                setTimeout(() => {
+                    // Obtener valores seleccionados
+                    const reportType = reportTypeSelect.value;
+                    const reportFormat = document.getElementById('report-format').value;
+                    const dateRange = document.getElementById('date-range').value; // Ficticio por ahora
+
+                    // Ocultar estado de carga
+                    generateBtn.disabled = false;
+                    btnText.textContent = 'Generar Reporte';
+                    loadingSpinner.classList.add('hidden');
+                    statusMessage.innerHTML = '';
+
+                    // Construir la URL para el visor de reportes
+                    const params = new URLSearchParams({
+                        type: reportType,
+                        format: reportFormat,
+                        range: dateRange
+                    });
+
+                    // Redirigir al visor de reportes
+                    window.location.href = `./report_viewer.html?${params.toString()}`;
+
+                }, 2000); 
+            });
+        });
+    </script>
+</body>
+</html>
+

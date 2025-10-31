@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Diagnóstico</title>
+    <!-- Carga de Tailwind CSS desde CDN para reducir el tamaño del archivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons -->
+    <script src="https://unpkg.com/lucide-icons"></script>
+    <style>
+        /* Estilos personalizados mínimos */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para los botones de opción del quiz */
+        .quiz-option.selected {
+            background-color: #ec4899; /* pink-500 */
+            color: white;
+            border-color: #ec4899; /* pink-500 */
+        }
+    </style>
+</head>
+<body class="bg-pink-50 flex items-center justify-center min-h-screen p-6">
+
+    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-md overflow-hidden">
+        
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-8 md:p-12 text-center">
+            <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-3">Completa tu diagnóstico inicial</h1>
+            <p class="text-gray-600 mb-8 text-lg">Ayúdanos a entender mejor tus necesidades. Este quiz es anónimo y nos permite crear mejores herramientas para ti.</p>
+            <button id="start-quiz-btn" class="w-full bg-pink-500 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-pink-600 transition-colors">
+                Comenzar Quiz
+            </button>
+        </div>
+
+        <!-- Pantalla del Quiz -->
+        <div id="quiz-screen" class="p-8 md:p-12 hidden">
+            <!-- Barra de Progreso -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-pink-500 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="question-number" class="text-sm text-gray-500 mb-6 text-center font-medium">Pregunta 1 de 15</p>
+
+            <!-- Pregunta -->
+            <h2 id="question-text" class="text-2xl font-bold text-gray-800 mb-8 text-center" style="min-height: 100px;">
+                Cargando pregunta...
+            </h2>
+
+            <!-- Opciones -->
+            <div id="options-container" class="space-y-3 mb-8">
+                <p class="text-gray-500 text-center">Cargando opciones...</p>
+            </div>
+
+            <!-- Botón de Siguiente -->
+            <button id="next-btn" class="w-full bg-pink-500 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-pink-600 transition-colors disabled:bg-gray-300" disabled>
+                Siguiente
+            </button>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div id="end-screen" class="p-8 md:p-12 text-center hidden">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-3">¡Gracias por completar el quiz!</h1>
+            <p class="text-gray-600 mb-8 text-lg">Tus respuestas nos ayudarán a crear un mejor entorno de apoyo. Ya puedes volver al panel principal.</p>
+            <button id="return-btn" class="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-gray-900 transition-colors">
+                Volver al Dashboard
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Claves para localStorage
+        const questionsKey = 'violettaQuizQuestions';
+        const answersKey = 'violettaQuizAnswers';
+        const quizCompletedKey = 'violettaQuizCompleted';
+
+        // Variables de estado
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // Opciones de respuesta estándar
+        const quizOptions = [
+            { text: "Totalmente en desacuerdo", value: 1 },
+            { text: "En desacuerdo", value: 2 },
+            { text: "Ni en acuerdo ni en desacuerdo", value: 3 },
+            { text: "De acuerdo", value: 4 },
+            { text: "Totalmente de acuerdo", value: 5 }
+        ];
+
+        // Referencias del DOM
+        let startScreen, quizScreen, endScreen, startBtn, nextBtn, returnBtn;
+        let progressBar, questionNumber, questionText, optionsContainer;
+
+        // Espera a que el DOM esté cargado para asignar elementos
+        document.addEventListener('DOMContentLoaded', () => {
+            startScreen = document.getElementById('start-screen');
+            quizScreen = document.getElementById('quiz-screen');
+            endScreen = document.getElementById('end-screen');
+            startBtn = document.getElementById('start-quiz-btn');
+            nextBtn = document.getElementById('next-btn');
+            returnBtn = document.getElementById('return-btn');
+            progressBar = document.getElementById('progress-bar');
+            questionNumber = document.getElementById('question-number');
+            questionText = document.getElementById('question-text');
+            optionsContainer = document.getElementById('options-container');
+
+            // Asignar eventos a los botones
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', showNextQuestion);
+            // Corrección de la Nota 1: El botón de regreso debe redirigir
+            returnBtn.addEventListener('click', () => {
+                window.location.href = './collaborator_dashboard.html';
+            });
+
+            // Cargar preguntas al inicio
+            loadQuestions();
+            
+            // Reemplazar íconos de Lucide
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+
+        // Cargar preguntas desde localStorage o usar las iniciales
+        function loadQuestions() {
+            const storedQuestions = localStorage.getItem(questionsKey);
+            if (storedQuestions) {
+                questions = JSON.parse(storedQuestions);
+            } else {
+                questions = getInitialQuestions();
+                localStorage.setItem(questionsKey, JSON.stringify(questions));
+            }
+            // Filtrar preguntas que no tengan texto
+            questions = questions.filter(q => q.text && q.text.trim() !== '');
+            
+            if (questions.length === 0) {
+                console.error("No se cargaron preguntas válidas.");
+                questionText.textContent = "Error: No se encontraron preguntas para el quiz.";
+            }
+        }
+
+        // Iniciar el quiz
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            showQuestion();
+        }
+
+        // Mostrar la pregunta actual
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                finishQuiz();
+                return;
+            }
+
+            const question = questions[currentQuestionIndex];
+            
+            // Actualizar UI
+            questionNumber.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            questionText.textContent = question.text;
+            
+            // Actualizar barra de progreso
+            updateProgressBar();
+
+            // Limpiar y crear opciones
+            optionsContainer.innerHTML = '';
+            quizOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.dataset.value = option.value;
+                button.className = 'quiz-option w-full text-left p-4 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors';
+                button.addEventListener('click', () => selectAnswer(button, question, option.value));
+                optionsContainer.appendChild(button);
+            });
+
+            // Deshabilitar botón "Siguiente"
+            nextBtn.disabled = true;
+        }
+
+        // Manejar la selección de una respuesta
+        function selectAnswer(selectedButton, question, value) {
+            // Deseleccionar otras opciones
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.classList.remove('selected');
+            });
+
+            // Seleccionar la actual
+            selectedButton.classList.add('selected');
+
+            // Guardar respuesta
+            const answer = {
+                questionId: question.id,
+                questionText: question.text,
+                dimension: question.dimension,
+                construct: question.construct,
+                answerValue: value
+            };
+            
+            // Reemplazar si ya existe, o agregar si es nueva
+            const existingAnswerIndex = userAnswers.findIndex(a => a.questionId === question.id);
+            if (existingAnswerIndex > -1) {
+                userAnswers[existingAnswerIndex] = answer;
+            } else {
+                userAnswers.push(answer);
+            }
+
+            // Habilitar botón "Siguiente"
+            nextBtn.disabled = false;
+        }
+
+        // Mostrar la siguiente pregunta
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        // Finalizar el quiz
+        function finishQuiz() {
+            // Guardar respuestas en localStorage
+            // Idealmente, se guardaría un array de respuestas por cada vez que se toma
+            let allQuizAnswers = JSON.parse(localStorage.getItem(answersKey)) || [];
+            allQuizAnswers.push({
+                date: new Date().toISOString(),
+                answers: userAnswers
+            });
+            localStorage.setItem(answersKey, JSON.stringify(allQuizAnswers));
+
+            // Marcar el quiz como completado
+            localStorage.setItem(quizCompletedKey, 'true');
+
+            // Mostrar pantalla final
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+
+            // Corrección de la Nota 1: Redirigir automáticamente
+            // Damos 3 segundos para que el usuario vea el mensaje de "Gracias"
+            setTimeout(() => {
+                window.location.href = './collaborator_dashboard.html';
+            }, 3000); // 3 segundos de espera
+        }
+
+        // Actualizar la barra de progreso
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Función de fallback con preguntas iniciales
+        function getInitialQuestions() {
+            return [
+                { id: "q1", text: "¿Crees que es fácil reconocer las emociones de otras personas?", dimension: "Habilidades Socioemocionales", construct: "Reconocimiento emocional" },
+                { id: "q2", text: "Cuando sientes mucho enojo o frustración, ¿qué tan fácil es para ti mantener lacalma?", dimension: "Habilidades Socioemocionales", construct: "Control emocional" },
+                { id: "q3", text: "¿Qué tan fácil puedes reconocer las situaciones que causan cambios en tusemociones?", dimension: "Habilidades Socioemocionales", construct: "Identificación de causantes emocionales" },
+                { id: "q4", text: "En tu trabajo, ¿sientes que tienes la libertad de decidir cómo realizar tus tareasdiarias?", dimension: "Autonomía", construct: "Autonomía en el trabajo" },
+                { id: "q5", text: "¿Sientes que tienes control sobre las decisiones importantes que afectan tu vidapersonal?", dimension: "Autonomía", construct: "Toma de decisiones" },
+                { id: "q6", text: "Cuando tienes un problema, ¿sientes que cuentas con personas que te apoyan?", dimension: "Autonomía", construct: "Redes de apoyo" },
+                { id: "q7", text: "Me siento con la libertad de expresar mis ideas y opiniones, aunque sean diferentes a las de los demás.", dimension: "Autonomía", construct: "Libertad de expresión" },
+                { id: "q8", text: "Siento que tengo un espacio seguro (familia, amigos, comunidad) donde puedo expresarme.", dimension: "Autonomía", construct: "Redes comunitarias y sociales" },
+                { id: "q9", text: "Mi relación de pareja se basa en el respeto, la comunicación y la confianza.", dimension: "Autonomía", construct: "Relación de pareja" },
+                { id: "q10", text: "Soy capaz de establecer y mantener límites de tiempo y espacio sin sentir culpa.", dimension: "Autonomía", construct: "Límites personales sanos" },
+                { id: "q11", text: "Te resulta fácil ponerte en el lugar de las otras personas y entender sus emociones.", dimension: "Habilidades Socioemocionales", construct: "Empatía" },
+                { id: "q12", text: "Te resulta fácil adaptarte y recuperarte de situaciones difíciles.", dimension: "Habilidades Socioemocionales", construct: "Resiliencia" },
+                { id: "q13", text: "Evalúo distintas opciones y considero las consecuencias antes de tomar decisiones.", dimension: "Autonomía", construct: "Toma de decisiones" },
+                { id: "q14", text: "Me considero capaz de organizar mi tiempo y mantener mi motivación.", dimension: "Habilidades Socioemocionales", construct: "Autogestión" }
+            ];
+        }
+    </script>
+</body>
+</html>
+
